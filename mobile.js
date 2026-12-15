@@ -54,6 +54,10 @@ window.wardrobeGoBack=()=>{
   return false;
 };
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.host!=='appassets.androidplatform.net'){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+  window.addEventListener('load',()=>{
+    // Let the first look paint before preparing offline storage.
+    const setup=()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+    setTimeout(setup,2500);
+  },{once:true});
 }
 
