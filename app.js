@@ -418,7 +418,7 @@ function sprite(box){
 }
 function bodyFigure(l,p=1){
  const b=frame(l,p);
- return '<span class="bodyFigure outImg'+b[0]+'" style="aspect-ratio:'+b[3]+'/'+b[4]+';'+sprite(b)+'" aria-hidden="true"></span>'
+ return '<span class="bodyFigure outImg'+b[0]+'" data-sprite="'+b.join('-')+'" style="aspect-ratio:'+b[3]+'/'+b[4]+';'+sprite(b)+'" aria-hidden="true"></span>'
 }
 function catalogPhoto(l,p,c=''){
  return '<span class="pic fashion '+c+'" role="img" aria-label="'+esc(title[l])+'，AI 示范'+(l<BASE?' · '+poses[p]:'')+'">'+bodyFigure(l,p)+'</span>'
@@ -429,7 +429,7 @@ const partBox=i=>productsAtlas[i];
 function sceneItem(i){
  const box=partBox(i);if(!box)return '<span class="stillLife noItem">'+icon('wardrobe')+'</span>';
  const scale=91/Math.max(box[3],box[4]);
- return '<span class="sceneShot stillLife" role="img" aria-label="'+nm(i)+'，白底单品静物图"><span class="packObject outImg'+box[0]+'" style="width:'+box[3]*scale+'%;height:'+box[4]*scale+'%;'+sprite(box)+'"></span></span>'
+ return '<span class="sceneShot stillLife" role="img" aria-label="'+nm(i)+'，白底单品静物图"><span class="packObject outImg'+box[0]+'" data-sprite="'+box.join('-')+'" style="width:'+box[3]*scale+'%;height:'+box[4]*scale+'%;'+sprite(box)+'"></span></span>'
 }
 let skyOverride=null;
 const actualSky=()=>forecast()?.sky??0;
