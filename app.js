@@ -52,7 +52,7 @@ function render(){
  if(saved)lower+=planFeedback(d);
  else more+='<div class="quiet">'+(d.plan!==null?btn('restore',icon('calendar')+(planProblems(d).length?'调整原计划':isLogged(d)?'看已穿搭配':'看已选搭配')):btn('bottom',details[l].types.includes('裙装')?'想穿裤子':details[l].gender==='男装'?'换个场景':'想穿裙子'))+(custom(l)?btn('adjust','调整搭配'):btn('compare',icon('compare')+'两套对比'))+'</div>';
  const pendingSheet=custom(l)?null:prepareOutfit(l);
- $('app').innerHTML='<div class="todayFrame'+(pendingSheet?' waitingOutfit':'')+'">'+top+hero+mid+'<section class="lower">'+lower+'</section></div><section class="moreActions">'+more+'</section><div class="showMoreArea">'+btn('openCollection','<span class="miniGroup">'+(recentEvents().length||s.laundry.length?candidates().slice(0,3):[8,9,11]).map(i=>film(i)).join('')+'</span><span><b>更多场景穿搭</b><small>'+sceneList.length+' 个场景 · '+order.length+' 套示例</small></span>'+icon('next'),'showLink')+btn('sourceInfo','素材说明','link')+'</div>';
+ $('app').innerHTML='<div class="todayFrame'+(pendingSheet?' waitingOutfit':'')+'">'+top+hero+mid+'<section class="lower">'+lower+'</section></div><section class="moreActions">'+more+'</section><div class="showMoreArea">'+btn('openCollection','<span class="miniGroup">'+(recentEvents().length||s.laundry.length?candidates().slice(0,3):[8,9,11]).map(i=>film(i,'homeMini')).join('')+'</span><span><b>更多场景穿搭</b><small>'+sceneList.length+' 个场景 · '+order.length+' 套示例</small></span>'+icon('next'),'showLink')+btn('sourceInfo','素材说明','link')+'</div>';
  if(pendingSheet){
   const frame=$('app').firstElementChild;
   pendingSheet.then(()=>frame.classList.remove('waitingOutfit'));
@@ -419,10 +419,11 @@ Object.assign(paths,{
 // A single small stylesheet holds the visible model and product photos.
 // File previews already have embedded images. The original sheets are also
 // the fallback for failed requests and remain the source for large views.
+const webSheets=/^https?:$/.test(location.protocol)&&location.host!=='appassets.androidplatform.net'&&!atlas[0][0].startsWith('data:');
+if(webSheets)document.documentElement.classList.add('webSheets');
 const previewSheets=new Map();
 function prepareOutfit(look){
- if(look===8||!frames[look]||!/^https?:$/.test(location.protocol)||
-    location.host==='appassets.androidplatform.net'||atlas[0][0].startsWith('data:'))return;
+ if(look===8||!frames[look]||!webSheets)return;
  const previous=previewSheets.get(look);
  if(previous)return previous.sheet?null:previous.ready;
  const link=document.createElement('link');
@@ -445,12 +446,37 @@ function sprite(box){
  const [id,x,y,w,h]=box,[,sw,sh]=atlas[id];
  return 'background-size:'+sw/w*100+'% '+sh/h*100+'%;background-position:'+x/(sw-w)*100+'% '+y/(sh-h)*100+'%';
 }
-function bodyFigure(l,p=1){
+// Only load gallery and comparison previews close to the viewport. Each
+// response unlocks its own element, even when the user changes scenes quickly.
+function loadFigure(node){
+ const look=Number(node.dataset.previewLook);
+ const ready=prepareOutfit(look);
+ const show=()=>node.removeAttribute('data-preview-look');
+ if(ready)ready.then(show);else show();
+}
+const figureObserver=webSheets&&window.IntersectionObserver?new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(!isIntersecting||!target.isConnected)continue;
+  figureObserver.unobserve(target);
+  if(target.hasAttribute('data-preview-look'))loadFigure(target);
+ }
+},{rootMargin:'160px'}):null;
+let figurePaint=0;
+function watchFigures(){
+ figurePaint=0;figureObserver?.disconnect();
+ for(const node of document.querySelectorAll('.bodyFigure[data-preview-look]')){
+  if(figureObserver)figureObserver.observe(node);
+  else loadFigure(node);
+ }
+}
+function bodyFigure(l,p=1,lazy=false){
  const b=frame(l,p);
- return '<span class="bodyFigure outImg'+b[0]+'" data-sprite="'+b.join('-')+'" style="aspect-ratio:'+b[3]+'/'+b[4]+';'+sprite(b)+'" aria-hidden="true"></span>'
+ const pending=webSheets&&lazy&&l!==8&&!previewSheets.get(l)?.sheet;
+ if(pending&&!figurePaint)figurePaint=requestAnimationFrame(watchFigures);
+ return '<span class="bodyFigure outImg'+b[0]+'" '+(pending?'data-preview-look="'+l+'" ':'')+'data-sprite="'+b.join('-')+'" style="aspect-ratio:'+b[3]+'/'+b[4]+';'+sprite(b)+'" aria-hidden="true"></span>'
 }
 function catalogPhoto(l,p,c=''){
- return '<span class="pic fashion '+c+'" role="img" aria-label="'+esc(title[l])+'，AI 示范'+(l<BASE?' · '+poses[p]:'')+'">'+bodyFigure(l,p)+'</span>'
+ return '<span class="pic fashion '+c+'" role="img" aria-label="'+esc(title[l])+'，AI 示范'+(l<BASE?' · '+poses[p]:'')+'">'+bodyFigure(l,p,c!=='homeMini'||![8,9,11].includes(l))+'</span>'
 }
 // Each example product uses its own full single-object photograph on white.
 const productsAtlas={"0":[14,35,51,361,341],"1":[14,463,50,328,343],"2":[14,924,22,236,386],"3":[14,65,439,301,375],"4":[14,493,480,266,303],"5":[14,874,496,338,275],"6":[14,48,869,335,357],"200000000":[15,66,14,182,292],"200000001":[15,52,338,212,275],"200000002":[15,86,642,142,325],"200000003":[15,38,1017,240,222],"200000004":[15,373,16,192,289],"200000005":[15,399,643,142,325],"200000006":[15,348,1026,241,212],"200000007":[15,662,34,243,265],"200000008":[15,702,640,162,330],"200000009":[15,659,1048,255,180],"200000010":[15,969,27,251,267],"200000011":[15,1035,644,124,322],"200000012":[15,971,1040,268,187],"200000013":[16,42,25,237,274],"200000014":[16,72,346,176,261],"200000015":[16,76,639,168,295],"200000016":[16,36,1025,256,176],"200000017":[16,357,37,227,257],"200000018":[16,350,338,239,280],"200000019":[16,342,1018,251,181],"200000020":[16,663,44,239,237],"200000021":[16,696,331,174,289],"200000022":[16,651,1023,256,173],"200000023":[16,999,24,188,285],"200000024":[16,954,398,277,185],"200000025":[16,982,705,241,193],"200000026":[16,964,1008,254,191],"200000027":[17,74,16,185,295],"200000028":[17,66,341,201,270],"200000029":[17,83,637,169,304],"200000030":[17,44,1006,226,217],"200000031":[17,370,18,202,294],"200000032":[17,359,348,225,262],"200000033":[17,412,637,115,298],"200000034":[17,365,973,189,269],"200000035":[17,681,5,203,312],"200000036":[17,686,357,192,231],"200000037":[17,710,636,145,305],"200000038":[17,648,1024,246,194],"200000039":[17,978,19,235,279],"200000040":[17,988,378,214,203],"200000041":[17,1029,635,138,306],"200000042":[17,969,1018,253,193],"200000043":[18,44,28,226,272],"200000044":[18,42,335,230,273],"200000045":[18,88,643,137,321],"200000046":[18,31,1042,254,184],"200000047":[18,348,34,244,259],"200000048":[18,397,643,146,320],"200000049":[18,340,1046,256,163],"200000050":[18,673,23,218,284],"200000051":[18,663,332,239,277],"200000052":[18,712,644,145,319],"200000053":[18,654,1020,251,208],"200000054":[18,959,19,276,285],"200000055":[18,985,365,224,213],"200000056":[18,1017,643,161,321],"200000057":[18,965,1019,260,206],"200000058":[19,24,33,270,257],"200000059":[19,60,334,200,285],"200000060":[19,33,1017,255,180],"200000061":[19,406,30,131,278],"200000062":[19,353,411,235,150],"200000063":[19,341,1014,254,179],"200000064":[19,654,29,256,274],"200000065":[19,697,344,174,268],"200000066":[19,645,687,277,213],"200000067":[19,651,1017,259,178],"200000068":[19,963,32,266,264],"200000069":[19,1017,333,158,286],"200000070":[19,963,1024,265,176],"200000071":[20,35,48,249,268],"200000072":[20,47,349,228,278],"200000073":[20,81,672,158,270],"200000074":[20,34,1030,251,189],"200000075":[20,351,25,238,284],"200000076":[20,396,655,147,306],"200000077":[20,339,1017,255,198],"200000078":[20,705,30,157,296],"200000079":[20,660,1047,246,158],"200000080":[20,981,52,227,257],"200000081":[20,973,716,247,195],"200000082":[20,964,1030,266,181],"200000083":[21,34,48,252,264],"200000084":[21,39,690,250,214],"200000085":[21,28,1031,263,177],"200000086":[21,334,17,269,294],"200000087":[21,398,640,142,300],"200000088":[21,339,1013,258,202],"200000089":[21,641,43,280,271],"200000090":[21,653,356,261,255],"200000091":[21,697,643,172,302],"200000092":[21,651,1036,268,173],"200000093":[21,965,13,263,303],"200000094":[21,978,400,240,181],"200000095":[21,1025,640,142,306],"200000096":[21,967,1012,259,202],"200000097":[22,47,34,222,262],"200000098":[22,44,650,226,281],"200000099":[22,38,1030,240,175],"200000100":[22,336,33,266,265],"200000101":[22,389,345,162,259],"200000102":[22,389,644,163,291],"200000103":[22,347,1022,239,189],"200000104":[22,655,35,255,263],"200000105":[22,668,648,232,279],"200000106":[22,696,967,164,268],"200000107":[22,691,340,183,264],"200000108":[22,966,28,262,269],"200000109":[22,1025,641,142,294],"200000110":[22,978,384,240,179],"200000111":[22,972,1031,246,166]};
@@ -472,12 +498,12 @@ function plateFor(l,sky,venue){
 }
 const plateSheet=set=>set<4?10:set<8?12:13;
 const bgPos=w=>'background-position:'+(w%2?'99.66':'0.34')+'% '+(w>=2?'99.66':'0.34')+'%';
-function scenery(l,pose,sky,alive=true){
+function scenery(l,pose,sky,alive=true,home=false){
  const set=plateFor(l,sky),inside=l===23,variant=' set'+set+(set>=4?' warmSet':'');
  return '<span class="outdoorStage sky-'+sky+variant+'" role="img" aria-label="'+esc(title[l])+'，AI 穿搭示例，'+(inside?'室内窗外':'')+climates[sky]+'背景">'+
   '<span class="panorama"><span class="outImg'+plateSheet(set)+' backdropPhoto" style="'+bgPos(set%4)+'"></span></span>'+
   '<span class="skyLight"></span>'+(alive?'<canvas class="atmo" data-layer="back" data-sky="'+sky+'" aria-hidden="true"></canvas>':'')+
-  ''+'<span class="footShadow"></span><span class="person">'+bodyFigure(l,pose)+'</span>'+
+  ''+'<span class="footShadow"></span><span class="person">'+bodyFigure(l,pose,!home)+'</span>'+
   (alive&&!inside?'<canvas class="atmo" data-layer="front" data-sky="'+sky+'" aria-hidden="true"></canvas>':'')+'</span>';
 }
 function skySwitch(){
@@ -487,7 +513,7 @@ function skySwitch(){
 }
 function heroBlock(l,d){
  const logged=isLogged(d)&&chosen(),mix=custom(l);
- const main=mix?'<span class="flatlabel">'+(logged?'原搭配 · 穿着已记录':'实拍搭配')+'</span>'+strip(l,'preview'):scenery(l,d.pose,shownSky())+btn('zoom','','bigBtn',label('放大查看'+title[l]));
+ const main=mix?'<span class="flatlabel">'+(logged?'原搭配 · 穿着已记录':'实拍搭配')+'</span>'+strip(l,'preview'):scenery(l,d.pose,shownSky(),true,true)+btn('zoom','','bigBtn',label('放大查看'+title[l]));
  const extra=skyOverride!==null?'背景预览':forecast()?.sample?'模拟天气':'';
  const badge=(logged?'原搭配 · ':'')+'AI 示范'+(extra?' · '+extra:'');
  const share=btn('share',icon('share')+'<span>'+(logged?'分享原搭配':'分享')+'</span>','shareAction',label(logged?'分享原搭配':'分享这套穿搭')+' title="'+(logged?'分享原搭配':'分享穿搭')+'"');
@@ -497,10 +523,44 @@ function heroBlock(l,d){
  (!mix?btn('zoom',icon('expand'),'roundPic',label('查看大图')+' title="查看大图"'):'')+
  (!mix&&l<4?btn('poses',icon('photo')+'换姿势','poseControl'):'')+'</div></section>'
 }
+// Some WebKit builds leave a streamed transparent sheet blank. Decode the
+// complete sample image before replacing the already visible small preview.
+const modelLoads=new Map();
+function modelPhoto(id){
+ const src=atlas[id][0];
+ if(!webSheets||!/^assets\/atlas-0\d\.webp$/.test(src))return getImageAsset(src);
+ if(modelLoads.has(id))return modelLoads.get(id);
+ const load=(async()=>{
+  const response=await fetch(src);
+  if(!response.ok)throw Error('原图暂时不可用');
+  const blob=new Blob([await response.arrayBuffer()],{type:'image/webp'});
+  const data=await new Promise((ok,no)=>{
+   const reader=new FileReader();
+   reader.onload=()=>ok(reader.result);reader.onerror=()=>no(reader.error);
+   reader.readAsDataURL(blob);
+  });
+  return getImageAsset(data);
+ })().finally(()=>modelLoads.delete(id));
+ modelLoads.set(id,load);
+ return load;
+}
+async function sharpenFigure(node,box){
+ if(!webSheets||!node)return;
+ try{
+  const image=await modelPhoto(box[0]);
+  if(!node.isConnected||!D.open)return;
+  node.removeAttribute('data-preview-look');
+  const style=node.style;
+  style.setProperty('background-size',style.backgroundSize,'important');
+  style.setProperty('background-position',style.backgroundPosition,'important');
+  style.setProperty('background-image','url("'+image.src+'")','important');
+ }catch{/* Keep the compact preview while offline. */}
+}
 function bigWeather(l,pose,fromDetail=false){
  if(!D.open)lastFocus=document.activeElement?.dataset?.act;
  D.className='lightbox wxZoom';D.innerHTML='<div class="bigStudio">'+scenery(l,pose,shownSky())+'<span class="modelLabel">AI 示范 · '+climates[shownSky()]+'</span></div>'+btn(fromDetail?'detailReturn':'close',icon('close'),'lens',label('关闭大图'));
- D.setAttribute('aria-label','放大查看'+title[l]);if(!D.open)D.showModal()
+ D.setAttribute('aria-label','放大查看'+title[l]);if(!D.open)D.showModal();
+ sharpenFigure(D.querySelector('.bodyFigure'),frame(l,pose));
 }
 function skyAction(a){
  if(a==='skyReset'||/^sky[0-3]$/.test(a)){
@@ -998,7 +1058,7 @@ function sketchSet(g,c,im,actor){
 async function makeCard(c){
  const canvas=document.createElement('canvas');canvas.width=840;canvas.height=1120;
  const g=canvas.getContext('2d',{alpha:false}),bank=new Map();
- const imageFor=i=>{if(!bank.has(i))bank.set(i,getImageAsset(atlas[i][0]));return bank.get(i)};
+ const imageFor=i=>{if(!bank.has(i))bank.set(i,modelPhoto(i));return bank.get(i)};
  const cells=await Promise.all(c.pieces.map(async i=>isPhoto(i)?[await getImageAsset(pics[i]),null]:[await imageFor(partBox(i)[0]),partBox(i)]));
  g.fillStyle='#fff';g.fillRect(0,0,840,1120);
  const count=cells.length;
