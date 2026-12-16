@@ -6,4 +6,8 @@
 .beta .betaFine,.beta #betaResult{color:var(--muted);font-size:14px}
 .beta .link,.beta .primary{min-height:44px;justify-content:center}
 .beta button:focus-visible,.beta textarea:focus-visible{outline:3px solid #308afb;outline-offset:2px}
+/* Keep full-size sheets out of the first paint when switching outfits. */
+.todayFrame.waitingOutfit .bodyFigure,.todayFrame.waitingOutfit .packObject{background-image:none!important}
+.waitingOutfit .hero::after{content:'正在加载穿搭…';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 12px;border-radius:16px;background:#ffffffed;color:#48484a;font-size:13px;white-space:nowrap;pointer-events:none;z-index:2;animation:showLoading .12s .35s backwards}
+@keyframes showLoading{from{opacity:0}to{opacity:1}}
 

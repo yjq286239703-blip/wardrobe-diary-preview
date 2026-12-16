@@ -51,7 +51,12 @@ function render(){
  if(note&&saved&&undo&&note.startsWith('已选好'))more+=btn('undo','撤销这次选择','link undoDay');else if(note)lower+='<div class="undoBox"><span>'+note+'</span>'+(undo?btn('undo','撤销'):btn('dismiss','知道了'))+'</div>';
  if(saved)lower+=planFeedback(d);
  else more+='<div class="quiet">'+(d.plan!==null?btn('restore',icon('calendar')+(planProblems(d).length?'调整原计划':isLogged(d)?'看已穿搭配':'看已选搭配')):btn('bottom',details[l].types.includes('裙装')?'想穿裤子':details[l].gender==='男装'?'换个场景':'想穿裙子'))+(custom(l)?btn('adjust','调整搭配'):btn('compare',icon('compare')+'两套对比'))+'</div>';
- $('app').innerHTML='<div class="todayFrame">'+top+hero+mid+'<section class="lower">'+lower+'</section></div><section class="moreActions">'+more+'</section><div class="showMoreArea">'+btn('openCollection','<span class="miniGroup">'+(recentEvents().length||s.laundry.length?candidates().slice(0,3):[8,9,11]).map(i=>film(i)).join('')+'</span><span><b>更多场景穿搭</b><small>'+sceneList.length+' 个场景 · '+order.length+' 套示例</small></span>'+icon('next'),'showLink')+btn('sourceInfo','素材说明','link')+'</div>';
+ const pendingSheet=custom(l)?null:prepareOutfit(l);
+ $('app').innerHTML='<div class="todayFrame'+(pendingSheet?' waitingOutfit':'')+'">'+top+hero+mid+'<section class="lower">'+lower+'</section></div><section class="moreActions">'+more+'</section><div class="showMoreArea">'+btn('openCollection','<span class="miniGroup">'+(recentEvents().length||s.laundry.length?candidates().slice(0,3):[8,9,11]).map(i=>film(i)).join('')+'</span><span><b>更多场景穿搭</b><small>'+sceneList.length+' 个场景 · '+order.length+' 套示例</small></span>'+icon('next'),'showLink')+btn('sourceInfo','素材说明','link')+'</div>';
+ if(pendingSheet){
+  const frame=$('app').firstElementChild;
+  pendingSheet.then(()=>frame.classList.remove('waitingOutfit'));
+ }
 }
 function modal(t,body){
  if(!D.open)lastFocus=document.activeElement?.dataset?.act;
@@ -411,6 +416,30 @@ Object.assign(paths,{
   breeze:'M2 8h12a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2.5-2.5M2 16h10a3 3 0 1 1-3 3',
   chat:'M2 4h20v14H9l-6 4V4Z',tickRound:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3.5 3.5L17 9'
 });
+// A single small stylesheet holds the visible model and product photos.
+// File previews already have embedded images. The original sheets are also
+// the fallback for failed requests and remain the source for large views.
+const previewSheets=new Map();
+function prepareOutfit(look){
+ if(look===8||!frames[look]||!/^https?:$/.test(location.protocol)||
+    location.host==='appassets.androidplatform.net'||atlas[0][0].startsWith('data:'))return;
+ const previous=previewSheets.get(look);
+ if(previous)return previous.sheet?null:previous.ready;
+ const link=document.createElement('link');
+ link.rel='stylesheet';
+ link.href='./assets/outfit-'+String(look).padStart(2,'0')+'.css';
+ const state={sheet:false};
+ state.ready=new Promise(resolve=>{
+  const timer=setTimeout(resolve,8000);
+  link.onload=()=>{clearTimeout(timer);state.sheet=true;resolve()};
+  link.onerror=()=>{
+   clearTimeout(timer);previewSheets.delete(look);link.remove();resolve()
+  };
+ });
+ previewSheets.set(look,state);
+ document.head.append(link);
+ return state.ready;
+}
 const frame=(l,p=1)=>frames[l][p]||frames[l][0];
 function sprite(box){
  const [id,x,y,w,h]=box,[,sw,sh]=atlas[id];
