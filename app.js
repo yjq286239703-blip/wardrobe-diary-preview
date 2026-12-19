@@ -111,7 +111,7 @@ async function writeData(i,b){
  const req=fresh?tx.objectStore('originals').add({...v,blob:original,cover}):tx.objectStore('details').put({...v,id:i});await committed;
   if(fresh){i=req.result+6;info[i]=v;setPhotoItem(i,URL.createObjectURL(original),cover?URL.createObjectURL(cover):'');if(draftUrl)URL.revokeObjectURL(draftUrl);draftUrl='';pending=null;dropDraftCover()}else{info[i]=v;if(isPhoto(i))syncPhoto(i)}
  announcePhotoEdit(i);if(fresh&&!intakeFlow&&!active().picked)newChoice(active(),false);render();if(fresh&&finishIntake(i))return;
- if(fresh)modal('已放入衣橱','<div class="panelPiece"><div class="box">'+item(i)+'</div></div><h3 style="text-align:center">'+code(i)+'　'+nm(i)+'</h3><div class="disclose">'+(at(i)||'随时可用编号找到这件衣服')+'</div>'+btn('attach'+i,'用在这套搭配里','primary above')+btn('add','继续拍照','secondary below')+btn('closet','查看衣橱','plainlink below'));
+ if(fresh)modal('已放入衣橱','<div class="panelPiece"><div class="box">'+item(i)+'</div></div><h3 style="text-align:center">'+code(i)+'　'+nm(i)+'</h3><div class="disclose">'+(at(i)||'随时可用编号找到这件衣服')+'</div>'+(addingForWeek?btn('openWeek','重新预排这一周','primary above'):btn('attach'+i,'用在这套搭配里','primary above'))+btn('add','继续拍照','secondary below')+btn('closet','查看衣橱','plainlink below'));
  else if(editBack==='check')checklist();else singleItem(i)
  }catch{b.disabled=false;if($('error'))$('error').textContent='保存失败，请检查浏览器存储空间。'}
 }

@@ -279,3 +279,17 @@ body.gallerypage :is(.fchip,.wallTabs button)[aria-pressed=true]{color:var(--pea
 #appDock .appBrand .brandMark svg{visibility:hidden}
 body[data-offline=single] #appDock .appBrand .brandMark{background:var(--moss);border-radius:11px}
 body[data-offline=single] #appDock .appBrand .brandMark svg{visibility:visible;color:var(--pearl)}
+#sheet.weekIdea .ideaHero{border-radius:22px;background:var(--mint);color:var(--moss);padding:20px}
+#sheet.weekIdea .ideaHero svg{width:21px;height:21px;vertical-align:middle;margin-right:6px}
+#sheet.weekIdea .ideaHero>span{font-size:14px;font-weight:540}
+#sheet.weekIdea .ideaHero h3{font-size:22px;letter-spacing:-.03em;line-height:1.35;margin:14px 0 8px;color:var(--ink)}
+#sheet.weekIdea .ideaHero p{color:var(--ink);font-size:15px;line-height:1.6}
+#sheet.weekIdea .ideaHero small{display:block;margin:12px 0 0;padding:12px 0 0;color:var(--moss);border-top:1px solid color-mix(in srgb,var(--moss) 15%,transparent);font-size:13px;line-height:1.6}
+#sheet.weekIdea .ideaNotice{margin:16px 0;color:var(--slate);font-size:14px;line-height:1.6}
+#sheet.weekIdea .actions{display:grid;grid-template-columns:1fr 1.45fr;gap:9px}
+#sheet.weekIdea .ideaPieces b{display:block;margin:16px 0 3px;color:var(--ink);font-size:15px;font-weight:620}
+#sheet.weekIdea .ideaPieces p{color:var(--slate);line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+#sheet.weekIdea .addForWeek{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+#sheet.weekIdea .addForWeek svg{width:18px;height:18px}
+#sheet .weekArt>svg{width:22px;height:22px;color:var(--moss)}
+#sheet .weekArt:has(>svg){background:var(--mint)}

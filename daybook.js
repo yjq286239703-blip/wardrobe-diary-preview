@@ -100,7 +100,7 @@ function planProposal(index,blockedItems,blockedLooks,personalOnly,skipLook){
     const score=(complete?50:0)+n/pieces.length*12-rank-(blockedLooks.has(l)?7:0);
     if(score>points){best={l,d:v,n,index,existing:false};points=score}
   }
-  return best||{l:null,index,d,existing:false,n:0};
+  return best||{l:null,index,d,existing:false,n:0,gap:gapPieces(d,pool,free)};
 }
 function weekReservations(entries){
   const items=new Set(),looks=new Set();
@@ -136,14 +136,14 @@ function weekSheet(msg=''){
   if(!entries)return;
   const fresh=entries.filter(e=>!e.existing&&e.l!=null),n=fresh.length;
   const missing=entries.filter(e=>e.l===null).length;
-  const dates=entries.map(({l,d,index:i,existing,n})=>{
+  const dates=entries.map(({l,d,index:i,existing,n,gap})=>{
     const w=forecast(i),has=l!=null;
     const why=existing&&planProblems(d).length?'换单品':has&&!fitsDay(l,d)?'天气有变':'';
-    const state=why||(existing?isLogged(d)?'已穿':'已选':!has?'待选':n===outfits[l].length?'已搭齐':n?'缺 '+(outfits[l].length-n)+' 件':'示例');
-    const summary=has?pickedDescription(l,d):weekMine?'衣橱暂时搭不齐':'暂无合适搭配';
+    const state=why||(existing?isLogged(d)?'已穿':'已选':!has?gap?'缺 '+gap.missing.length+' 件':'穿法':n===outfits[l].length?'已搭齐':n?'缺 '+(outfits[l].length-n)+' 件':'示例');
+    const summary=has?pickedDescription(l,d):gap?'缺'+gap.missing.slice(0,2).map(id=>esc(publicName(id))).join('、')+(gap.missing.length>2?'等':''):dressingIdea(entries[i]).headline;
     const date=new Date((stampToday()+i)*MS_DAY),stamp=(date.getUTCMonth()+1)+'/'+date.getUTCDate();
     const own=has?ids(l,d).find(isPhoto):null;
-    const picture=!has?icon('plus'):own!=null?item(own):film(l,'weekLook');
+    const picture=!has?(gap?.ids.length?item(gap.ids[0]):icon(w?'sky'+w.sky:'wardrobe')):own!=null?item(own):film(l,'weekLook');
     const climate=w?icon('sky'+w.sky)+w.low+'–'+w.high+'°':'';
     const cover='<span class="weekDate"><b>'+days[i]+'</b>'+stamp+'</span><span class="weekArt">'+picture+'</span>';
     const labelInfo='<span class="weekInfo"><b>'+summary+'</b><small>'+sceneList[d.scene]+(climate?' · '+climate:'')+'</small></span>';
@@ -153,9 +153,9 @@ function weekSheet(msg=''){
   const personal=Object.keys(pics).length;
   const lead=personal?'<div class="weekMode">'+btn('weekOnly','只用我的衣服','',sel(weekMine))+btn('weekAll','允许参考单品','',sel(!weekMine))+'</div>':'';
   const coverage=entries.filter(e=>forecast(e.index)).length;
-  const notes=(!coverage?'未设置天气，按场景预排。':coverage!==7?'部分日期暂无预报。':'')+(personal?'点日期可看单品。':'当前用示例衣橱。')+'已选不变，保存不记为已穿。';
+  const notes=(!coverage?'暂无天气，按场景预排。':coverage!==7?'部分日期暂无预报。':'')+(personal?'点日期可看单品。':'当前用示例衣橱。')+'已选不变，保存不记为已穿。';
   const footer= n?btn('saveWeek','保存 '+n+' 天搭配','primary'):missing?btn(personal&&weekMine?'weekAll':'openCollection',personal&&weekMine?'看看可参考的搭配':'去搭配库选','primary'):btn('close','完成','primary');
-  modal('未来一周',lead+'<p class="weekNote">'+notes+'</p><div class="weekDays">'+dates+'</div><div class="weekFoot"><p role="status">'+esc(msg||(missing?missing+' 天待选，不重复占用同一件衣服。':'每天都可以单独调整。'))+'</p>'+footer+'</div>');
+  modal('未来一周',lead+'<p class="weekNote">'+notes+'</p><div class="weekDays">'+dates+'</div><div class="weekFoot"><p role="status">'+esc(msg||(missing?'另有 '+missing+' 天穿法建议，不自动加入计划。':'每天都可以单独调整。'))+'</p>'+footer+'</div>');
   D.classList.add('weekSheet');
 }
 function changeSuggestion(i){
@@ -166,8 +166,9 @@ function changeSuggestion(i){
   if(alternative.l==null){weekSheet(days[i]+'暂时没有其他合适的搭配。');return}
   weekDraft[i]=alternative;weekSheet(days[i]+'换了一套，尚未保存。');
 }
-function visitDay(i){
+function visitDay(i,force=false){
   const e=weekDraft?.[i];if(!e)return;
+  if(e.l==null&&!force)return openWeekIdea(i);
   if(e.existing){
     browse('day'+i);
     if(planProblems(s.d[i]).length)beginRepair();
@@ -269,6 +270,9 @@ document.addEventListener('pointerup',e=>{
 function daybookAction(a,b){
   if(a==='openWeek')openWeek();
   else if(a==='weekOnly'||a==='weekAll')openWeek(a==='weekOnly');
+  else if(a==='backToWeek')weekSheet();
+  else if(a==='weekAdd'){addingForWeek=true;snap()}
+  else if(/^chooseForDay[0-6]$/.test(a))visitDay(+a.at(-1),true);
   else if(a==='saveWeek')commitWeek();
   else if(/^visitDay[0-6]$/.test(a))visitDay(+a.at(-1));
   else if(/^rerollDay[0-6]$/.test(a))changeSuggestion(+a.at(-1));
@@ -547,7 +551,7 @@ function preferenceAction(a,b){
   return true;
 }
 document.addEventListener('close',e=>{
-  if(e.target.id==='sheet'&&!e.target.open){dropReference();preferenceDraft=null;weekDraft=null}
+  if(e.target.id==='sheet'&&!e.target.open){dropReference();preferenceDraft=null;weekDraft=null;addingForWeek=false}
 },true);
 
 // Only a catalogue index travels in the link. It cannot contain uploaded pictures,
@@ -664,3 +668,90 @@ function pickedDescription(l,d){
 }
 
 if(document.querySelector('link[rel="icon"]')?.href.startsWith('data:'))document.body.dataset.offline='single';
+
+// A style idea carries no garment IDs. It can never be saved as an actual outfit.
+const styleIdeas={
+  frost:[
+    ['长羽绒服和羊毛围巾','保暖内搭、加绒长裤、防滑短靴'],
+    ['连帽羽绒服配直筒裤','高领毛衣、加绒直筒裤、保暖靴'],
+    ['深色羽绒服配浅色针织','贴身保暖层、浅色毛衣、厚长裤、短靴'],
+    ['短款羽绒服和暖色围巾','保暖内搭、厚针织、加绒高腰裤、保暖靴'],
+    ['长款羽绒服配同色长裤','薄绒打底、高领针织、加绒长裤、短靴'],
+    ['羽绒服叠穿拉链抓绒','保暖打底、束脚厚裤、防滑保暖鞋'],
+    ['高领羽绒服配针织帽','保暖打底、厚毛衣、加绒裤、雪地靴']
+  ],
+  cold:[
+    ['呢大衣配高领针织','保暖内搭、直筒长裤、短靴'],
+    ['轻羽绒配灯芯绒长裤','圆领针织、围巾、厚底鞋'],
+    ['毛呢外套配深色长裤','高领针织、保暖袜、皮靴'],
+    ['短棉服叠穿卫衣','薄保暖层、直筒牛仔裤、短靴'],
+    ['长大衣配同色针织','打底衫、加厚西裤、皮鞋'],
+    ['绗缝外套配直筒牛仔裤','摇粒绒、针织帽、厚底鞋'],
+    ['立领棉服配针织围巾','打底衫、加厚长裤、保暖短靴']
+  ],
+  mild:[
+    ['短风衣配直筒裤','薄针织、乐福鞋'],
+    ['针织开衫配牛仔裤','素色内搭、平底鞋'],
+    ['轻西装配浅色内搭','九分长裤、乐福鞋'],
+    ['衬衫叠穿细针织','直筒长裤、皮鞋'],
+    ['短夹克配宽腿裤','圆领上衣、小白鞋'],
+    ['薄外套配深色牛仔裤','条纹上衣、帆布鞋'],
+    ['素色开衫配浅色休闲裤','圆领内搭、轻便鞋']
+  ],
+  sun:[
+    ['浅色衬衫配薄长裤','透气内搭、轻便平底鞋'],
+    ['短袖配直筒牛仔裤','薄底帆布鞋、遮阳帽'],
+    ['亚麻衬衫配九分裤','浅色休闲鞋、帆布袋'],
+    ['针织短袖配薄西裤','平底鞋、轻便通勤包'],
+    ['白色短袖配宽松长裤','薄衬衫、小白鞋'],
+    ['条纹短袖配浅色裤','透气鞋、遮阳帽'],
+    ['短袖衬衫配休闲裤','薄底平底鞋、遮阳用品']
+  ]
+};
+function dressingIdea(entry){
+  const {index,d}=entry,w=forecast(index),scene=sceneList[d.scene];
+  const t=w?w.feels+taste().feel:null;
+  const group=!w?'mild':w.snowy||t<=1?'frost':t<12?'cold':t<23?'mild':'sun';
+  const pick=styleIdeas[group][index];
+  let headline=pick[0],parts=pick[1],note=w?'可按实际体感调整厚度。':'暂无预报，上衣选可增减的层次。';
+  if(scene==='运动'||scene==='户外'){
+    headline=group==='frost'?'保暖外层叠穿抓绒':group==='sun'?'速干短袖配透气长裤':'轻量外套配速干内搭';
+    parts=group==='frost'?'排汗打底、保暖运动裤、防滑鞋、手套':'弹力运动裤、运动鞋';
+  }
+  if(scene==='居家'){headline='柔软套头衫配居家裤';parts='透气内搭、柔软长裤、室内鞋';note='按室温选厚度。'}
+  else if(w?.snowy||group==='frost')note=(w?.snowy?'有雪，选防滑鞋。':'体感偏冷。')+'出门带上手套和围巾。';
+  else if(w?.wet){headline=group==='cold'?'防雨外套叠穿厚针织':'防雨外层配九分裤';parts=group==='cold'?'保暖打底、长裤、耐湿短靴':'轻薄上衣、耐湿防滑鞋';note='雨天避免拖地裤脚，记得带伞。'}
+  else if(w?.largeGap)note='早晚温差大，外套选方便穿脱的款式。';
+  else if(group==='sun')note='优先选轻薄透气的材质，进空调房可搭一件薄衫。';
+  return {headline,parts,note,group};
+}
+function gapPieces(d,pool,free){
+  if(!Object.keys(pics).length||!pool.length)return null;
+  let best=null;
+  for(const l of pool){
+    const matches=wardrobeChoices(l,{...d,sub:{}},free);
+    const ids=Object.values(matches);
+    const missing=outfits[l].filter(slot=>matches[slot]==null);
+    if(missing.length&&(!best||missing.length<best.missing.length||missing.length===best.missing.length&&ids.length>best.ids.length)){
+      best={l,ids,missing};
+    }
+  }
+  return best?.ids.length?best:null;
+}
+function openWeekIdea(i){
+  const e=weekDraft?.[i];if(!e||e.l!=null)return;
+  const {headline,parts,note}=dressingIdea(e),w=forecast(i),g=e.gap;
+  const dateTitle=shortDate(stampToday()+i)+' · '+days[i];
+  const sub=sceneList[e.d.scene]+(w?'　'+esc(wxSummary(w)):'　暂无天气');
+  const why=g?'按未排用的实拍估算，可以补拍缺少的单品。':'可用单品暂时凑不齐，这套穿法仅供参考。';
+  const detail=g?'<div class="ideaPieces"><b>衣橱还差</b><p>'+g.missing.map(id=>esc(publicName(id))).join('、')+'</p>'+
+    (g.ids.length?'<b>可用的实拍</b><p>'+g.ids.map(id=>code(id)+' '+nm(id)).join('、')+'</p>':'')+'</div>':'';
+  const heading=g?title[g.l]+' · 参考':headline;
+  const assemble=g?tips[g.l]:parts;
+  modal(dateTitle,'<div class="ideaHero">'+icon(w?'sky'+w.sky:'wardrobe')+'<span>'+sub+'</span><h3>'+heading+'</h3><p>'+assemble+'</p><small>'+note+'</small></div>'+detail+
+    '<p class="ideaNotice">'+why+' 这条建议不会加入拿衣清单。</p>'+
+    '<div class="actions">'+btn('backToWeek','返回一周','secondary')+btn('chooseForDay'+i,'给这天选衣','primary')+'</div>'+
+    btn('weekAdd',icon('photo')+'补录衣服','plainlink addForWeek'));
+  D.classList.add('weekIdea');
+}
+let addingForWeek=false;
