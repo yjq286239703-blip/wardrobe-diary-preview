@@ -8,7 +8,7 @@ const names=['短风衣','米白针织','牛仔裤','黑色半裙','乐福鞋','
 const outfits=[[0,1,2,4],[0,1,3,5],[6,2,4],[6,3,5]];
 const title=['短风衣搭深蓝牛仔裤','短风衣搭黑色半裙','灰毛衣搭深蓝牛仔裤','灰毛衣搭黑色半裙'];
 const tips=['把针织衫下摆塞进腰头，平底鞋方便赶路。','早晚穿风衣，进办公室脱掉外套也好看。','毛衣前摆稍微塞进裤腰，露出腰线就好。','把毛衣前摆轻轻收进裙腰，配短靴就能出门。'];
-const venues=['通勤','休闲','约会'],poses=['站立','叉腰','迈步'],days=['今天','明天'];
+const venues=['通勤','休闲','约会'],poses=['站立','叉腰','迈步'],days=rollingLabels();
 const dateKey=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
 const key='quick-styling-cn-1';
 function read(){try{const v=JSON.parse(localStorage.getItem(key));if(v)return v;return migrateCloset()}catch{return {}}}
@@ -40,19 +40,19 @@ function render(){
  if(view==='gallery'){galleryPage();return} if(view==='social'){wallPage();return}
  nav();const d=active(),l=d.look,name=days[day],saved=chosen();$('app').className=l>=4?'sceneActive':'';
  const top='<section class="intro">'+homeHeading(d,saved)+quickbar(d)+routineNotice()+'</section>';
- if(l===null){$('app').innerHTML=top+'<div class="imageCol"><div class="info">暂时凑不齐一套。近期穿过、在洗或当天跳过的单品已排除。</div></div><section class="choices">'+btn('closet','去衣橱看看','primary')+btn('wearLog','穿着与洗衣','secondary above')+(undo?btn('undo','撤销上一步','secondary below'):'')+'</section>';return}
+ if(l===null){$('app').innerHTML='<div class="todayFrame noLook">'+top+'<section class="imageCol emptyArt">'+icon('wardrobe')+'<h2>暂时凑不齐一套</h2><p>近期穿过、在洗或当天跳过的单品已排除。</p></section><section class="choices">'+btn('closet','去衣橱看看','primary')+btn('wearLog','穿着与洗衣','secondary above')+(undo?btn('undo','撤销上一步','secondary below'):'')+'</section></div>';return}
  const hero=heroBlock(l,d);
- const titleLine='<div class="spread"><div class="caption">'+caption(l)+'</div>'+(d.lock!==null?btn('unlock',icon('pin')+'<span>'+nm(d.lock)+'</span>'+icon('close'),'keep',label('取消保留'+nm(d.lock))):btn('adjust','换单品'+icon('next'),'plainlink'))+'</div>';
- const tip=saved?(isLogged(d)?'已记下勾选的单品，7 天内不会自动推荐。':day?'明天的搭配定好了，今晚可以把这几件放在一起。':'已经帮你选好，照着下面的单品拿就行。'):custom(l)?(ids(l).every(isPhoto)?'照着实拍照片拿衣服就好。':'还有参考单品，点下方图片可换成自己的衣服。'):(d.scene===1&&l===1?'裙摆留点活动空间，敞开风衣穿更轻松。':d.scene===2&&l===1?'把针织衫下摆收进裙腰，露出一点腰线。':tips[l]);
- const matches=ownCount(l);const hint=(saved&&isLogged(d)?'<p class="tip">'+tip+'</p>':weatherTip(l,tip))+(matches&&!saved&&!custom(l)?btn('showMatch',icon('wardrobe')+'我的衣橱可搭 '+matches+' / '+outfits[l].length+' 件'+icon('next'),'matchhelp'):'');
- const mid=saved&&isLogged(d)?wornTodayPanel(d):'<section class="choices">'+titleLine+hint+'<div class="desktop shop">'+(saved?'出门前拿齐这几件':(l>=4?'搭配单品 · ': '衣橱单品 · ')+outfits[l].length+' 件')+'</div>'+strip(l)+'</section>';
- let main=saved?btn(isLogged(d)?'wearLog':'checklist',icon('tick')+(isLogged(d)?'查看穿着记录':'查看拿衣清单'),'selected'):btn('accept',icon('tick')+(d.plan!==null?'改穿这套':(day?'明天穿这套':'今天穿这套')),'primary');
+ const titleLine='<div class="spread"><div class="caption">'+localCaption(l,d)+'</div>'+(d.lock!==null?btn('unlock',icon('pin')+'<span>'+nm(d.lock)+'</span>'+icon('close'),'keep',label('取消保留'+nm(d.lock))):btn(photoPreview(l,d)?'showMatch':'adjust','换单品'+icon('next'),'plainlink'))+'</div>';
+ const tip=saved?(isLogged(d)?'已记下勾选的单品，7 天内不会自动推荐。':day?days[day]+'搭配已选好。':'已经帮你选好，照着下面的单品拿就行。'):custom(l)?(ids(l).every(isPhoto)?'照着实拍照片拿衣服就好。':'还有参考单品，点下方图片可换成自己的衣服。'):(d.scene===1&&l===1?'裙摆留点活动空间，敞开风衣穿更轻松。':d.scene===2&&l===1?'把针织衫下摆收进裙腰，露出一点腰线。':tips[l]);
+ const hint=dailyHint(l,d,saved,tip);
+ const mid=saved&&isLogged(d)?wornTodayPanel(d):'<section class="choices">'+titleLine+hint+dailyStrip(l,d)+'</section>';
+ let main=saved?btn(isLogged(d)?'wearLog':'checklist',icon('tick')+(isLogged(d)?'查看穿着记录':'查看拿衣清单'),'selected'):btn('accept',icon('tick')+(d.plan!==null?'改穿这套':(day?'选这套 · 备衣':'选这套 · 看清单')),'primary');
  let lower='<div class="actions">'+btn('next',icon('flip')+(saved&&isLogged(d)?'再选一套':'换一套'),'secondary')+main+'</div>';let more="";
  if(note&&saved&&undo&&note.startsWith('已选好'))more+=btn('undo','撤销这次选择','link undoDay');else if(note)lower+='<div class="undoBox"><span>'+note+'</span>'+(undo?btn('undo','撤销'):btn('dismiss','知道了'))+'</div>';
  if(saved)lower+=planFeedback(d);
- else more+='<div class="quiet">'+(d.plan!==null?btn('restore',icon('calendar')+(planProblems(d).length?'调整原计划':isLogged(d)?'看已穿搭配':'看已选搭配')):btn('bottom',details[l].types.includes('裙装')?'想穿裤子':details[l].gender==='男装'?'换个场景':'想穿裙子'))+(custom(l)?btn('adjust','调整搭配'):btn('compare',icon('compare')+'两套对比'))+'</div>';
- const pendingSheet=custom(l)?null:prepareOutfit(l);
- $('app').innerHTML='<div class="todayFrame'+(pendingSheet?' waitingOutfit':'')+'">'+top+hero+mid+'<section class="lower">'+lower+'</section></div><section class="moreActions">'+more+'</section><div class="showMoreArea">'+btn('openCollection','<span class="miniGroup">'+(recentEvents().length||s.laundry.length?candidates().slice(0,3):[8,9,11]).map(i=>film(i,'homeMini')).join('')+'</span><span><b>更多场景穿搭</b><small>'+sceneList.length+' 个场景 · '+order.length+' 套示例</small></span>'+icon('next'),'showLink')+btn('sourceInfo','素材说明','link')+'</div>';
+ else more+=dailyMenu(d,l);
+ const pendingSheet=custom(l)&&realTiles?null:prepareOutfit(l);
+ $('app').innerHTML='<div class="todayFrame'+(pendingSheet?' waitingOutfit':'')+'">'+top+hero+mid+'<section class="lower">'+lower+'<div class="moreActions">'+more+'</div></section></div><div class="showMoreArea">'+btn('openCollection','<span class="miniGroup">'+(recentEvents().length||s.laundry.length?candidates().slice(0,3):[8,9,11]).map(i=>film(i,'homeMini')).join('')+'</span><span><b>更多场景穿搭</b><small>'+sceneList.length+' 个场景 · '+order.length+' 套示例</small></span>'+icon('next'),'showLink')+btn('sourceInfo','素材说明','link')+'</div>';
  if(pendingSheet){
   const frame=$('app').firstElementChild;
   pendingSheet.then(()=>frame.classList.remove('waitingOutfit'));
@@ -83,9 +83,9 @@ const caption=l=>custom(l)?'我的搭配':title[l];
 let db=null,pending=null,editBack='closet',query='',draftUrl='',listMode=false;
 function request(r){return new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error)})}
 async function boot(){try{let r=indexedDB.open('closet-quick-preview-02',1);r.onupgradeneeded=()=>{r.result.createObjectStore('originals',{keyPath:'no',autoIncrement:true});r.result.createObjectStore('details',{keyPath:'id'})};db=await request(r);
-const tx=db.transaction(['originals','details']);const [images,details]=await Promise.all([request(tx.objectStore('originals').getAll()),request(tx.objectStore('details').getAll())]);for(const v of images){info[6+v.no]={name:v.name,place:v.place,original:!!v.original};setPhotoItem(6+v.no,URL.createObjectURL(v.blob),v.cover?URL.createObjectURL(v.cover):'')}for(const v of details)if(v.id<100000000||v.id>=startID){info[v.id]=v;if(isPhoto(v.id))syncPhoto(v.id)}
+const tx=db.transaction(['originals','details']);const [images,details]=await Promise.all([request(tx.objectStore('originals').getAll()),request(tx.objectStore('details').getAll())]);for(const v of images){info[6+v.no]={name:v.name,kind:v.kind,color:v.color,place:v.place,original:!!v.original};setPhotoItem(6+v.no,URL.createObjectURL(v.blob),v.cover?URL.createObjectURL(v.cover):'')}for(const v of details)if(v.id<100000000||v.id>=startID){info[v.id]=v;if(isPhoto(v.id))syncPhoto(v.id)}
 }catch{db=null}
- restoreWear(cached);receiveCalendar();if(location.hash==='#gallery')galleryPage(true);else if(location.hash==='#community')openWall(true);else render();startWeather();prepareCommunity()}
+ restoreWear(cached);receiveCalendar();if(location.hash==='#gallery')galleryPage(true);else if(location.hash==='#community')openWall(true);else render();startWeather();prepareCommunity();sharedTemplate()}
 function tile(i,mode='on'){
  const off=s.laundry.includes(i)||restUntil(i)!=null,skip=active().skip.includes(i),fixed=active().lock===i;
  const inside='<span class="box '+(mode==='all'&&(off||skip)?'off':'')+'">'+item(i)+(fixed&&mode!=='preview'?icon('pin','mark'):'')+'</span><span class="nm">'+nm(i)+'</span>'+(mode==='preview'?'':'<span class="sku">'+(mode==='on'&&active().look!=null&&custom(active().look)&&!isPhoto(i)?'参考 · ':'')+(mode==='all'&&(off||skip)?tileStatus(i):code(i))+'</span>');
@@ -94,9 +94,9 @@ function tile(i,mode='on'){
 }
 function picker(){return '<div class="camera"><label class="primary">'+icon('photo')+'拍照入库<input aria-label="拍照入库" type="file" accept="image/*" capture="environment" id="camera"></label><label class="secondary">'+icon('albums')+'从相册选<input aria-label="从相册选" type="file" accept="image/*" id="album"></label></div>'}
 function snap(){modal('添加衣物',picker()+'<p class="above">一次拍一件，在纯色背景上平铺，四边留空。保存时自动编号，名称和位置可以以后再填。</p><div class="disclose">照片只保存在当前浏览器，不会上传。</div><div class="notice" id="error"></div>')}
-function results(){const q=query.toLowerCase().trim().replace(/^#/,'');const found=list().filter(i=>(code(i)+' '+(info[i]?.name||sceneItems[i]?.name||names[i]||'衣物')+' '+(info[i]?.place??places[i]??'')).toLowerCase().includes(q));$('results').innerHTML=closetGroups(found,q)}
-function closet(reset=true){if(reset)query='';let d=active();modal('我的衣橱',picker()+wearNav()+searchStart()+'<input class="search" id="find" type="search" aria-label="搜索衣物" placeholder="搜编号、衣名或位置" value="'+esc(query)+'"></div><div class="notice" id="error"></div><div id="results" class="gallery"></div><div class="spacer"></div>'+(d.skip.length?row('resetSkip','恢复'+days[day]+'暂不穿的衣物'):'')+(d.lock!==null?row('unlock','取消保留'+nm(d.lock)):'')+row('betaPanel','体验反馈','记录感受，主动分享给邀请人')+row('about','体验说明','示例搭配和个人照片如何使用'));D.classList.add('closetSheet');D.querySelector('.sheetHead').insertAdjacentHTML('beforeend',btn('appearance',icon('display'),'toneShortcut',label('外观，'+appearanceLabel())+' title=\"外观\"'));results()}
-function inputFields(i){return '<label class="field">名称（选填）<input maxlength="24" id="name" placeholder="例如，最喜欢的白衬衫" value="'+(i===null?'':nm(i))+'"></label><label class="field">放在哪里（选填）<input maxlength="36" id="place" placeholder="例如，卧室左柜第二层" value="'+(i===null?'':at(i))+'"></label><div class="fixLine">'+['挂衣区','抽屉','鞋柜'].map((v,n)=>btn('place'+n,v)).join('')+'</div><div id="error" class="notice" aria-live="polite"></div>'}
+function results(){const q=query.toLowerCase().trim().replace(/^#/,'');const found=list().filter(i=>(code(i)+' '+(pieceName(i)||'衣物')+' '+(info[i]?.place??places[i]??'')).toLowerCase().includes(q));$('results').innerHTML=closetGroups(filterPieces(found),q)}
+function closet(reset=true){if(reset){query='';pieceState=0}let d=active();modal('我的衣橱',picker()+wearNav()+searchStart()+'<input class="search" id="find" type="search" aria-label="搜索衣物" placeholder="搜编号、衣名或位置" value="'+esc(query)+'"></div>'+wardrobeBar()+'<div class="notice" id="error"></div><div id="results" class="gallery"></div><div class="spacer"></div>'+(d.skip.length?row('resetSkip','恢复'+days[day]+'暂不穿的衣物'):'')+(d.lock!==null?row('unlock','取消保留'+nm(d.lock)):'')+row('preferences','穿搭偏好','喜欢的风格、色系和体感')+row('betaPanel','体验反馈','记录感受，主动分享给邀请人')+row('about','体验说明','示例搭配和个人照片如何使用'));D.classList.add('closetSheet');D.querySelector('.sheetHead').insertAdjacentHTML('beforeend',btn('appearance',icon('display'),'toneShortcut',label('外观，'+appearanceLabel())+' title=\"外观\"'));results()}
+function inputFields(i){return garmentFields(i)+'<label class="field">名称（可改）<input maxlength="24" id="name" placeholder="例如，最喜欢的白衬衫" value="'+(i===null?'':nm(i))+'"></label><label class="field">放在哪里（选填）<input maxlength="36" id="place" placeholder="例如，卧室左柜第二层" value="'+(i===null?'':at(i))+'"></label><div class="fixLine">'+['挂衣区','抽屉','鞋柜'].map((v,n)=>btn('place'+n,v)).join('')+'</div><div id="error" class="notice" aria-live="polite"></div>'}
 
 
 
@@ -105,12 +105,12 @@ function inputFields(i){return '<label class="field">名称（选填）<input ma
 
 async function writeData(i,b){
  if(!db){$('error').textContent='当前浏览器存储不可用。';return}b.disabled=true;
- const original=pending,cover=draftCover;const v={...((i===null||isPhoto(i))?{original:prefersOriginal}:{}),name:$('name').value.trim(),place:$('place').value.trim()};
+ const original=pending,cover=draftCover;const v={...((i===null||isPhoto(i))?{original:prefersOriginal,...profileOf(i)}:{}),name:$('name').value.trim(),place:$('place').value.trim()};
  try{
  const fresh=i===null,tx=db.transaction(fresh?'originals':'details','readwrite');const committed=new Promise((yes,no)=>{tx.oncomplete=yes;tx.onabort=no});
  const req=fresh?tx.objectStore('originals').add({...v,blob:original,cover}):tx.objectStore('details').put({...v,id:i});await committed;
   if(fresh){i=req.result+6;info[i]=v;setPhotoItem(i,URL.createObjectURL(original),cover?URL.createObjectURL(cover):'');if(draftUrl)URL.revokeObjectURL(draftUrl);draftUrl='';pending=null;dropDraftCover()}else{info[i]=v;if(isPhoto(i))syncPhoto(i)}
- announcePhotoEdit(i);render();if(fresh&&finishIntake(i))return;
+ announcePhotoEdit(i);if(fresh&&!intakeFlow&&!active().picked)newChoice(active(),false);render();if(fresh&&finishIntake(i))return;
  if(fresh)modal('已放入衣橱','<div class="panelPiece"><div class="box">'+item(i)+'</div></div><h3 style="text-align:center">'+code(i)+'　'+nm(i)+'</h3><div class="disclose">'+(at(i)||'随时可用编号找到这件衣服')+'</div>'+btn('attach'+i,'用在这套搭配里','primary above')+btn('add','继续拍照','secondary below')+btn('closet','查看衣橱','plainlink below'));
  else if(editBack==='check')checklist();else singleItem(i)
  }catch{b.disabled=false;if($('error'))$('error').textContent='保存失败，请检查浏览器存储空间。'}
@@ -120,7 +120,7 @@ function singleItem(i){let d=active(),wear=onBody(i),washed=s.laundry.includes(i
  let body=peekPhoto(i)+'<div class="spread"><span class="small">'+(at(i)||'还没记位置')+'</span>'+btn('edit'+i,'改名 / 记位置','link')+'</div>';body+=statusLabel(i);
   if(washed)body+=row('wash'+i,'洗好了，放回衣橱',restUntil(i)?shortDate(restUntil(i))+'起再自动推荐。':'解除在洗状态。','tick');
  else if(skipped)body+=row('skip'+i,'恢复推荐这件','','tick')+row('wash'+i,'这件在洗'); else if(restUntil(i))body+=row('wearLog','查看穿着与洗衣','可撤销误记的穿着。','calendar')+row('wash'+i,'这件在洗','洗好后再更新。','rain');
- else body+=(wear?row('pickReplacement'+i,'只换这件','从衣橱里选，或直接拍一件。'):'')+(isPhoto(i)&&!wear?row('attach'+i,'用在这套搭配里'):d.lock===i?row('unlock','取消保留这件'):row('pin'+i,'就想穿它','换搭配时保留这件。','pin'))+row('wash'+i,'这件在洗','洗好前，今天和明天都不再推荐。')+row('skip'+i,days[day]+'不穿它','只影响'+days[day]+'的推荐。');
+ else body+=(wear?row('pickReplacement'+i,'只换这件','从衣橱里选，或直接拍一件。'):'')+(isPhoto(i)&&!wear?row('attach'+i,'用在这套搭配里'):d.lock===i?row('unlock','取消保留这件'):row('pin'+i,'就想穿它','换搭配时保留这件。','pin'))+row('wash'+i,'这件在洗','洗好前，暂停推荐。')+row('skip'+i,days[day]+'不穿它','只影响'+days[day]+'的推荐。');
  if(isPhoto(i)&&wear&&!(chosen()&&isLogged(d)))body+=row('detach'+i,'恢复示例单品');else if(!wear&&sceneItems[i])body+=row('seeOutfit'+sceneItems[i].l,'查看整套穿搭',title[sceneItems[i].l]);body+=quickRecordRow(i);
  modal(displayCode(i)+'　'+nm(i),body)}
 function attach(i){const d=active(),l=d.look;
@@ -135,19 +135,19 @@ function checklist(){
  let d=active(),l=d.plan;if(l===null)return;if(planProblems(d).length)return beginRepair();if(!chosen()){d.look=l;d.lock=null;render()}
  const pieces=ids(l),total=pieces.length,n=pieces.filter(i=>d.got.includes(i)).length,ready=n===total;
  const list=pieces.map(i=>{const yes=d.got.includes(i);return '<div class="listrow '+(yes?'checked':'')+'">'+btn('loc'+i,'<span class="box">'+item(i)+'</span>','',label('编辑'+nm(i)+'的名称和位置'))+btn('check'+i,'<span class="where"><span class="no">'+code(i)+'</span><strong>'+nm(i)+'</strong><small>'+(custom(l)&&!isPhoto(i)?'参考单品 · 未匹配实拍':(at(i)||'未记录位置'))+'</small></span><span class="roundCheck">'+(yes?icon('tick'):'')+'</span>','checkarea',sel(yes)+' '+label((yes?'取消拿取':'已拿到')+nm(i)))+'</div>'}).join('');
- modal(ready?(day?'明天穿的，备齐了':'拿齐了，可以出门啦'):(day?'明天穿这几件':'今天拿这几件'),'<div class="spread"><span class="small">点照片改位置，拿到一件勾一件</span><b id="count">'+n+' / '+total+'</b></div><div class="tally"><i style="width:'+n/total*100+'%"></i></div>'+needList(l)+'<div class="itemsToPick">'+list+'</div>'+checklistFooter(ready,d,l));D.classList.add('checklistSheet');
+ modal(ready?(day?days[day]+'的衣服备齐了':'拿齐了，可以出门啦'):(day?days[day]+'穿这几件':'今天拿这几件'),'<div class="spread"><span class="small">点照片改位置，拿到一件勾一件</span><b id="count">'+n+' / '+total+'</b></div><div class="tally"><i style="width:'+n/total*100+'%"></i></div>'+needList(l)+'<div class="itemsToPick">'+list+'</div>'+checklistFooter(ready,d,l));D.classList.add('checklistSheet');
 }
 function go(l,msg=''){const d=active();if(l==null||!canRecommend(l,d)&&!(d.plan===l&&isLogged(d)))return blocked('这套有近期穿过或暂不可用的单品。');revealPersonalLook();prior=d.look;d.look=l;d.picked=true;d.styleChoice=details[l].gender;if(!details[l].all.includes(venues[d.scene]))d.scene=sceneList.indexOf(details[l].sc);done(msg)}
-function next(current=active().look){const d=active(),matches=candidates().filter(k=>details[k].gender===details[current].gender),group=matches.filter(k=>details[k].all.includes(sceneList[d.scene])),seq=group.length>1?group:matches,start=seq.indexOf(current);return [...seq.slice(start+1),...seq.slice(0,Math.max(0,start))].find(l=>l!==current)}
+function next(){return moveDaily()??undefined}
 function paired(l){const choices=candidates().filter(t=>t!==l&&!custom(t)&&details[t].gender===details[l].gender);return choices.includes(prior)?prior:l<4&&choices.includes(l^1)?l^1:choices[0]}
 function browse(a){
  const d=active(),l=d.look;
- if(a==='day0'||a==='day1'){if(day===+a.slice(-1))return;endSimulation();day=+a.slice(-1);skyOverride=null;const f=active();if(f.plan!==null&&!planProblems(f).length){f.look=f.plan;if(!ids(f.plan).includes(f.lock))f.lock=null}prior=null;undo=null;settleChoices();return done()}
+ if(/^day[0-6]$/.test(a)){if(D.open)D.close();if(day===+a.slice(-1))return;endSimulation();day=+a.slice(-1);skyOverride=null;const f=active();if(f.plan!==null&&!planProblems(f).length){f.look=f.plan;if(!ids(f.plan).includes(f.lock))f.lock=null}prior=null;undo=null;settleChoices();return done()}
  if(a==='scene')return showScenes();
  if(a.startsWith('venue')){const i=+a.slice(5),v=preferredFor(d,i);if(v===null)return blocked('当前可用的衣物与这个场景不匹配。');record();d.scene=i;go(v);d.picked=false;persist();return}
  if(a==='next'||a==='bottom'){if(a==='bottom'&&details[l].gender==='男装')return showScenes();
  const target=details[l].types.includes('裙装')?'裤装':'裙装',xs=candidates().filter(k=>details[k].types.includes(target)&&details[k].gender===details[l].gender);
- const v=a==='next'?next():(l<4&&xs.includes(l^1)?l^1:xs[0]);if(v===undefined)return blocked('保留的单品或衣服状态限制了搭配。');undo=null;return go(v)}
+ const v=a==='next'?next():(l<4&&xs.includes(l^1)?l^1:xs[0]);if(v===undefined)return blocked('这个场景下暂时没有其他合适的搭配。试试更换场景或查看全部穿搭。');undo=null;return go(v)}
  if(a==='zoom')return bigWeather(l,d.pose);
  if(a==='poses'||a==='compare'){roomLook=l;roomPose=d.pose;roomOther=paired(l);compare=a==='compare';if(compare&&roomOther==null)return blocked('暂时没有另一套可对比的试穿示例。');return room()}
  if(a==='toggleCompare'){if(roomOther==null)return blocked('暂时没有另一套可对比的试穿示例。');compare=!compare;return room()}
@@ -189,7 +189,7 @@ function modify(a,i){
  if(a==='personal'){const arr=Object.keys(pics).map(Number).filter(x=>available(x,d)&&!ids(l,d).includes(x));return modal('选一件实拍衣物',arr.length?'<div class="fullgrid">'+arr.map(k=>btn('use'+k+'-'+i,'<span class="box">'+item(k)+'</span>'+nm(k),'product')).join('')+'</div>':'<p>暂时没有其他可用的实拍衣物。</p>'+btn('add','拍照入库','primary above'))}
 }
 function handle(a,b){
- if(wearAction(a,b)||touchUI(a,b)||switchCover(a)||productAction(a,b)||skyAction(a)||wxAction(a)||socialAction(a,b)||styleAction(a)||catalogueAction(a,b))return;
+ if(wearAction(a,b)||daybookAction(a,b)||touchUI(a,b)||switchCover(a)||productAction(a,b)||skyAction(a)||wxAction(a)||socialAction(a,b)||styleAction(a)||catalogueAction(a,b))return;
  if(a==='close'){D.close();return}
  if(a==='closet')return closet();
  if(a==='add')return snap();
@@ -217,11 +217,17 @@ D.addEventListener('close',()=>{if(!D.open&&draftUrl){URL.revokeObjectURL(draftU
 const garmentFamilies=[
  /连衣裙|礼服|长礼裙|吊带裙|连身裙|连身衣|长裙|裙子|dress/i,/短裙|半裙|半身裙|百褶裙|马面裙|牛仔裙|伞裙|裙裤|skirt/i,/短裤|五分裤|热裤|shorts/i,/牛仔裤|牛仔长裤|jeans/i,/西裤|长裤|阔腿裤|直筒裤|裤子|工装裤|运动裤|打底裤|紧身裤|弹力裤|裤|trousers|pants/i,/西装|西服|小西装|blazer/i,/冲锋衣|运动外套|防晒衣|防风衣|风衣|雨衣|外套|披风|大衣|夹克|羽绒服|棉衣|棉服|开衫|外衣|coat|jacket/i,/短靴|雪地靴|徒步靴|登山靴|长靴|靴|boots/i,/帆布鞋|板鞋|跑鞋|球鞋|运动鞋|小白鞋|白鞋|sneaker/i,/拖鞋|凉鞋|凉拖|sandals/i,/乐福鞋|高跟鞋|皮鞋|单鞋|平底鞋|低跟鞋|细跟鞋|鞋子|鞋|heels/i,/短袖衬衫|衬衣|衬衫|shirt/i,/卫衣|运动上衣|运动衫|hoodie/i,/毛衣|针织(?!帽)|线衫|高领衫|sweater/i,/盘扣衫|背心|内搭|吊带|吊带衫|上衣|短袖|条纹衫|[tT]恤|T恤|体恤/i,/雨伞|长柄伞|伞/i,/帽子|帽/i,/围巾/i,/包|bag/i];
 const colorGroups=['米白奶象牙','黑墨','灰银','粉玫','红酒','黄','驼棕卡其咖','蓝靛青','绿','紫'];
-function catOf(n){return garmentFamilies.findIndex(re=>re.test(n))}
+function catOf(n){return categoryOnce(n)}
+function classifyName(n){
+ if(/碎花裙|吊带长裙|连身长裙|连衣长裙/.test(n))return 0;
+ if(/半身裙|半裙|百褶裙|马面裙|短裙|牛仔裙|伞裙|铅笔裙/.test(n))return 1;
+ return garmentFamilies.findIndex(re=>re.test(n))
+}
 function score(a,b){
  const x=String(a).replace(/\s/g,''),y=String(b).replace(/\s/g,'');
  if(!x||!y)return 0;
  if(x===y)return 120;
+ if(catOf(x)!==catOf(y))return 0;
  if((x.includes(y)||y.includes(x))&&Math.min(x.length,y.length)>1)return 86;
  const i=catOf(x),j=catOf(y);
  if(i<0||j<0||i!==j)return 0;
@@ -229,15 +235,7 @@ function score(a,b){
  return c(x)===c(y)&&c(x)>=0?72:44;
 }
 function livePhotos(d=active()){return Object.keys(pics).map(Number).filter(i=>available(i,d))}
-function suggestions(l,d=active()){
- const own=livePhotos(d),existing=d.sub,used=new Set(outfits[l].map(slot=>existing[slot]).filter(i=>own.includes(i))),proposed={};
- for(const slot of outfits[l]){
- if(own.includes(existing[slot])){proposed[slot]=existing[slot];continue}
- const rank=own.filter(i=>!used.has(i)&&matchesPurpose(slot,i,d)).map(i=>[i,score(info[slot]?.name||sceneItems[slot]?.name||names[slot],info[i]?.name)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- if(rank.length){proposed[slot]=rank[0][0];used.add(rank[0][0])}
- }
- return proposed;
-}
+function suggestions(l,d=active()){return wardrobeChoices(l,d)}
 let draftMapping=null;
 function ownCount(l){return livePhotos().length?Object.keys(suggestions(l)).length:0}
  function matchBadge(l){const n=ownCount(l);return n?'<span class="matchBadge">衣橱可搭 '+n+' / '+outfits[l].length+' 件</span>':''}
@@ -246,7 +244,7 @@ function ownCount(l){return livePhotos().length?Object.keys(suggestions(l)).leng
 }
 function matchSheet(){
  const l=gal.focus,list=outfits[l],count=Object.keys(draftMapping).length;
- const sub=livePhotos().length?'按名称配对，已排除近期穿过和在洗的衣物。点单品可换。':(Object.keys(pics).length?'近期穿过或在洗的衣物已排除，可以先添加其他衣服。':'先拍一件衣服，起个名字，回来就能配对。');
+ const sub=livePhotos().length?'按品类、颜色和名称配对，已排除近期穿过和在洗的衣物。点单品可换。':(Object.keys(pics).length?'近期穿过或在洗的衣物已排除，可以先添加其他衣服。':'先拍一件衣服，选个品类，回来就能配对。');
  const rows=list.map(slot=>{
  const mine=draftMapping[slot],found=mine!==undefined;
  return btn('pair'+slot,'<span class="box">'+item(found?mine:slot)+'</span><span class="where"><small>'+nm(slot)+'</small><strong>'+(found?nm(mine):'选择我的衣服')+'</strong>'+(found?'<small>'+code(mine)+'　'+(at(mine)||'已选实拍')+'</small>':'')+'</span>'+icon('next'),'matchline')}).join('');
@@ -313,7 +311,7 @@ let likes=[];try{likes=JSON.parse(localStorage.getItem(likedKey)||'[]').filter(l
 let gal={scene:0,style:0,gender:0,faves:false,y:0,back:0,focus:4},view='home',detailSet=[],sourceView='home';
 const favButton=l=>btn('like'+l,icon('heart'),'like',sel(likes.includes(l))+' '+label((likes.includes(l)?'取消收藏':'收藏')+title[l]));
 const fitsFilters=l=>{const item=details[l];return (!gal.faves||likes.includes(l))&&(!gal.scene||item.all.includes(allScenes[gal.scene]))&&(!gal.style||item.types.includes(allStyles[gal.style]))&&(!gal.gender||item.gender===(gal.gender===1?'女装':'男装'))};
-const filtered=()=>order.filter(fitsFilters);
+const filtered=()=>order.filter(fitsFilters).filter(galleryOwn);
 paths.back='M20 12H4m7-7-7 7 7 7';paths.grid='M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z';
 const fbuttons=k=>(k==='scene'?allScenes:allStyles).map((w,i)=>btn('filter'+k+i,w,'fchip',sel(gal[k]===i))).join('');
 const filterline=k=>'<div class="lookfilters"><span class="flabel">'+(k==='scene'?'场景':'类型')+'</span><div class="fscroll" id="'+k+'row">'+fbuttons(k)+'</div>'+btn('pick'+k,icon('down'),'pickall',label(k==='scene'?'展开全部场景':'展开全部类型'))+'</div>';
@@ -324,13 +322,13 @@ function galleryPage(resetY=false){syncDock('gallery');$('nav').setAttribute('ar
  $('nav').innerHTML='<div class="showhead">'+btn('exitGallery',icon('back')+days[day],'return')+'<h1>全部穿搭</h1>'+btn('favorites',icon('heart')+'收藏'+(likes.length?' '+likes.length:''),'galleryfav',sel(gal.faves))+'</div>'+filterline('scene')+filterline('style');
  const found=filtered(),isFiltered=gal.faves||gal.style||gal.scene||gal.gender;
  const reset=isFiltered?btn('resetGallery','清除筛选','link'):'<span>AI 示范</span>';
- const top='<div class="lookhead"><div class="lookcount"><b>'+found.length+' 套</b>'+reset+'</div><div class="gender">'+['全部','女装','男装'].map((w,i)=>btn('gender'+i,w,'',sel(i===gal.gender))).join('')+'</div></div>';
+ const top=galleryChoices()+'<div class="lookhead"><div class="lookcount"><b>'+found.length+' 套</b>'+reset+'</div><div class="gender">'+['全部','女装','男装'].map((w,i)=>btn('gender'+i,w,'',sel(i===gal.gender))).join('')+'</div></div>';
  const grid=found.map(l=>'<article class="lookcell">'+btn('detail'+l,'<span class="photoFrame">'+film(l)+'<span class="sceneBadge '+(active().plan===l?'isPlan':'')+'">'+tagFor(l)+(l<4?' · 可换姿势':'')+'</span>'+matchBadge(l)+'</span><span class="lookname">'+title[l]+'</span>','lookcard',label('查看'+details[l].sc+' · '+title[l]))+favButton(l)+'</article>').join('');
- $('app').innerHTML=top+(found.length?'<div class="lookgrid">'+grid+'</div>':'<div class="emptyGallery">'+icon(gal.faves?'heart':'grid')+'<h2>'+(gal.faves&&!likes.length?'还没收藏穿搭':'没有符合条件的搭配')+'</h2><p class="small">'+(gal.faves&&!likes.length?'点图片旁边的爱心，喜欢的造型就能留在这里。':'可以先去掉一个筛选条件。')+'</p>'+btn('resetGallery','查看全部穿搭','soft below')+'</div>')+'<div class="gallerybottom">'+btn('sourceInfo','素材说明','link')+btn('exitGallery','返回'+days[day],'link')+'</div>';
+ $('app').innerHTML=top+(found.length?'<div class="lookgrid">'+grid+'</div>':'<div class="emptyGallery">'+icon(gal.faves?'heart':'grid')+'<h2>'+(gal.personal?'暂时还搭不齐':gal.faves&&!likes.length?'还没收藏穿搭':'没有符合条件的搭配')+'</h2><p class="small">'+(gal.personal?'试试取消筛选，或拍几件常穿的衣服补全搭配。':gal.faves&&!likes.length?'点图片旁边的爱心，喜欢的造型就能留在这里。':'可以先去掉一个筛选条件。')+'</p>'+btn('resetGallery','查看全部穿搭','soft below')+'</div>')+'<div class="gallerybottom">'+btn('sourceInfo','素材说明','link')+btn('exitGallery','返回'+days[day],'link')+'</div>';
  document.querySelectorAll('.fscroll').forEach((r,i)=>{r.scrollLeft=old[i]||0;const child=r.querySelector('[aria-pressed=true]');if(!child)return;const b=child.getBoundingClientRect(),a=r.getBoundingClientRect();if(b.left<a.left||b.right>a.right)r.scrollLeft+=b.left-a.left-(a.width-b.width)/2});
  window.scrollTo(0,resetY?0:gal.y);
 }
-function showGallery(clear=false){if(D.open)D.close();if(view!=='gallery')gal.back=window.scrollY;if(clear)Object.assign(gal,{scene:0,style:0,gender:0,faves:false,y:0});
+function showGallery(clear=false){if(D.open)D.close();if(view!=='gallery')gal.back=window.scrollY;if(clear)Object.assign(gal,{scene:0,style:0,gender:0,faves:false,personal:false,y:0});
  galleryPage();if(location.hash!=='#gallery')history.pushState({page:'gallery'},'','#gallery')}
 function leaveGallery(goTop=false){if(view==='gallery'){gal.y=window.scrollY;view='home'}if(D.open)D.close();if(location.hash==='#gallery')history.replaceState({page:'home'},'',location.href.split('#')[0]);render();window.scrollTo(0,goTop?0:gal.back)}
 function galleryPick(l){
@@ -359,7 +357,7 @@ function showScenes(){
 }
 
  function quickbar(d){
- const arr=[0,2,3,4];if(!arr.includes(d.scene))arr[3]=d.scene;
+ const arr=[0,1,2,3];if(!arr.includes(d.scene))arr[3]=d.scene;
  return '<div class="quickbar">'+arr.map(i=>btn('venue'+i,sceneList[i],'qbutton',sel(d.scene===i))).join('')+btn('scene','更多'+icon('down'),'qbutton more',label('更多场景'))+'</div>'
 }
 function catalogueAction(a,b){
@@ -372,7 +370,7 @@ function catalogueAction(a,b){
  if(a==='openGallery'||a==='seeGallery'){showGallery(a==='seeGallery');return true}
  if(a==='exitGallery'){leaveGallery();return true}
  if(a==='resetGallery'){showGallery(true);return true}
- if(a==='favorites'){Object.assign(gal,{faves:!gal.faves,scene:0,style:0,gender:0,y:0});galleryPage(true);return true}
+ if(a==='favorites'){Object.assign(gal,{personal:false,faves:!gal.faves,scene:0,style:0,gender:0,y:0});galleryPage(true);return true}
  if(a==='pickscene'||a==='pickstyle'){const k=a.slice(4);modal(k==='scene'?'所有场景':'服装类型','<div class="filterMenu">'+fbuttons(k)+'</div>');return true}
  let f=a.match(/^(?:filter)?(scene|style|gender)([0-9]+)$/);
  if(f){if(D.open)D.close();gal[f[1]]=gal[f[1]]===+f[2]?0:+f[2];gal.y=0;galleryPage(true);announce('找到 '+filtered().length+' 套穿搭');return true}
@@ -511,18 +509,7 @@ function skySwitch(){
  return '<div class="skyRail" role="group" aria-label="预览天气背景">'+climates.map((name,i)=>btn('sky'+i,icon('sky'+i)+'<span>'+skyNames[i]+'</span>','skyBtn',sel(i===shownSky())+' '+label('预览'+name+'背景')+' title="'+name+'背景"')).join('')+'</div>'+
  (preview?btn('skyReset',icon('flip')+(forecast()?'跟随天气':'结束预览'),'skyReset',label('结束背景预览')):'')
 }
-function heroBlock(l,d){
- const logged=isLogged(d)&&chosen(),mix=custom(l);
- const main=mix?'<span class="flatlabel">'+(logged?'原搭配 · 穿着已记录':'实拍搭配')+'</span>'+strip(l,'preview'):scenery(l,d.pose,shownSky(),true,true)+btn('zoom','','bigBtn',label('放大查看'+title[l]));
- const extra=skyOverride!==null?'背景预览':forecast()?.sample?'模拟天气':'';
- const badge=(logged?'原搭配 · ':'')+'AI 示范'+(extra?' · '+extra:'');
- const share=btn('share',icon('share')+'<span>'+(logged?'分享原搭配':'分享')+'</span>','shareAction',label(logged?'分享原搭配':'分享这套穿搭')+' title="'+(logged?'分享原搭配':'分享穿搭')+'"');
- return '<section class="imageCol"><div class="hero '+(mix?'flat':'weatherShot')+'">'+main+
- (!mix?'<span class="modelLabel">'+badge+'</span>'+skySwitch():'')+
- '<div class="heroActions">'+(!mix?favButton(l):'')+share+'</div>'+
- (!mix?btn('zoom',icon('expand'),'roundPic',label('查看大图')+' title="查看大图"'):'')+
- (!mix&&l<4?btn('poses',icon('photo')+'换姿势','poseControl'):'')+'</div></section>'
-}
+function heroBlock(l,d){return dailyHero(l,d)}
 // Some WebKit builds leave a streamed transparent sheet blank. Decode the
 // complete sample image before replacing the already visible small preview.
 const modelLoads=new Map();
@@ -564,7 +551,7 @@ function bigWeather(l,pose,fromDetail=false){
 }
 function skyAction(a){
  if(a==='skyReset'||/^sky[0-3]$/.test(a)){
-  const n=Number(a.slice(-1));skyOverride=a==='skyReset'||skyOverride===n?null:n;
+  if(D.open&&D.classList.contains('skyChoices'))D.close();const n=Number(a.slice(-1));skyOverride=a==='skyReset'||skyOverride===n?null:n;
   render();const msg=skyOverride!==null?'预览'+climates[n]+'背景，天气预报和衣服不变。':'已恢复默认背景。';
   announce(msg);return true
  }
@@ -682,7 +669,7 @@ function wxSummary(w=forecast()){
 }
 const ipURL='https://ipwho.is/?fields=success,country_code,city,latitude,longitude';
 function forecastURL(c){
- const params=new URLSearchParams({latitude:c.lat,longitude:c.lon,current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',daily:'weather_code,temperature_2m_min,temperature_2m_max,apparent_temperature_min,apparent_temperature_max,precipitation_probability_max,wind_speed_10m_max',hourly:'temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m',forecast_days:3,timezone:c.domestic?'Asia/Shanghai':'auto',wind_speed_unit:'kmh'});
+ const params=new URLSearchParams({latitude:c.lat,longitude:c.lon,current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',daily:'weather_code,temperature_2m_min,temperature_2m_max,apparent_temperature_min,apparent_temperature_max,precipitation_probability_max,wind_speed_10m_max',hourly:'temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m',forecast_days:7,timezone:c.domestic?'Asia/Shanghai':'auto',wind_speed_unit:'kmh'});
  return 'https://api.open-meteo.com/v1/forecast?'+params
 }
 async function getJSON(url,timeout=10000){
@@ -736,7 +723,7 @@ function sampleDay(n){
  const [code,low,high,feels,rain,wind]=simulation[n];
  return {day,sky:n,low,high,temp:null,nowFeel:null,feels,code,rain,wind,wet:n===2,snowy:n===3,largeGap:high-low>=9,hours:[],sample:true}
 }
-const locationOfDay=d=>d===s.d[1]?1:d===s.d[0]?0:d.wxIndex??day;
+const locationOfDay=d=>{const i=s.d.indexOf(d);return i===-1?(d.wxIndex??day):i};
 const weatherIn=d=>forecast(locationOfDay(d));
 function penalty(l,w,scene){
  if(!w)return 0;
@@ -759,22 +746,12 @@ function penalty(l,w,scene){
  if(t>=27&&f.includes('薄'))points-=6;
  return points;
 }
-function genderFor(d){return d.styleChoice||details[d.look]?.gender||'女装'}
-function ordered(d){
- const target=sceneList[d.scene]||'通勤',pref=genderFor(d),w=weatherIn(d),own=Object.keys(pics).length>0;
- const rank=l=>{
-  const m=details[l],inScene=m.all.includes(target);
-  let v=(m.gender===pref?0:1800)+(m.sc===target?0:inScene?(w?5:10):1000);
-  v+=penalty(l,w,target);
-  if(own){const count=Object.keys(suggestions(l,d)).length;v-=count/outfits[l].length*9}
-  if(d===s.d[1]&&s.d[0].look===l)v+=w?3:6;
-  return v;
- };
- return order.map(l=>[l,rank(l)]).sort((a,b)=>a[1]-b[1]).map(t=>t[0])
-}
+function genderFor(d){return d.styleChoice||taste().range||details[d.look]?.gender||'女装'}
+function ordered(d){return dayOrder(d)}
 function preferredFor(d,i,gender=genderFor(d)){
  const tag=sceneList[i],tmp={...d,scene:i,styleChoice:gender,wxIndex:locationOfDay(d)};
- const matches=candidates(tmp).filter(l=>details[l].all.includes(tag)&&details[l].gender===gender);
+ const subset=order.filter(l=>details[l].all.includes(tag)&&details[l].gender===gender&&(tmp.lock===null||ids(l,tmp).includes(tmp.lock))&&canRecommend(l,tmp));
+ const matches=dayOrder(tmp,subset);
  return matches[0]??null
 }
 function newChoice(d,why){
@@ -793,7 +770,7 @@ function wearTip(l,plain,w=forecast()){
  if(t>m.max+2)return '这套穿出门会热，试试短袖或轻薄的单品。';
  if(w.snowy)return '有雪，'+(t< -10?'再加保暖内衣和手套，鞋底要防滑。':'外套扣好，记得选防滑鞋、带手套。');
  if(w.wet){
-  const when=w.sample?'雨天出门':day?'明天有雨':w.sky===2?'现在有雨':'稍晚可能有雨';
+  const when=w.sample?'雨天出门':day?days[day]+'有雨':w.sky===2?'现在有雨':'稍晚可能有雨';
   return when+'，'+(t<7?'带伞，选防滑、耐湿的鞋。':m.features.includes('靴')?'带伞，裤脚收在靴口上方。':'带把伞，尽量选不怕湿的鞋。')
  }
  if(w.wind>=26)return '风比较大，'+(m.features.includes('防风')?'外套拉好，出门别忘了扣上领口。':'出门带件能挡风的外套。');
@@ -806,7 +783,7 @@ function wearTip(l,plain,w=forecast()){
 }
 function weatherLine(){
  const w=forecast(),city=labelCity(wx.city);
- const state=w?.sample?'模拟':wx.mode==='off'?'选择城市':wx.loading&&!w?(wx.city?city+' · 更新中':'正在获取天气'):!w?(wx.city?city+' · 重试天气':'选择城市看天气'):city;
+ const state=w?.sample?'模拟':wx.mode==='off'?'选择城市看天气':wx.loading&&!w?(wx.city?city+' · 更新中':'正在获取天气'):!w?(wx.city?city+' · 重试天气':'选择城市看天气'):city;
  const trail=w&&!w.sample&&(wx.error||Date.now()-wx.cache.when>=3600000)?'缓存':'';
  return '<div class="weather">'+btn('wxPanel',icon(w?'sky'+w.sky:'loc','foreIcon')+'<b>'+esc(state)+'</b>'+(w?'<span>'+esc(wxSummary(w))+'</span>':'')+(trail?'<em>'+trail+'</em>':'')+icon('down','caret'),'wxEntry '+(w?'wx'+w.sky:''),label('城市和天气 '+esc(state)+' '+esc(wxSummary(w))))+'</div>'
 }
@@ -870,7 +847,7 @@ async function loadWeather(mode=wx.mode,fixed=wx.city,explicit=false,force=false
   wx.city=city;wx.mode=mode;
   if(mode==='manual')putKey(placeKey,{mode,city});
   if(!sameCity(wx.cache?.city,city)){wx.cache=null;putKey(dataKey,null)}
-  if(!force&&wx.cache&&!wx.sim&&forecast(0)&&forecast(1)&&Date.now()-wx.cache.when<20*60000)return;
+  if(!force&&wx.cache&&!wx.sim&&forecast(0)&&forecast(1)&&forecast(6)&&Date.now()-wx.cache.when<20*60000)return;
   phase='forecast';
   if(view==='home')render();
   if(D.open&&D.classList.contains('wxPanel'))weatherPanel();
@@ -888,7 +865,7 @@ async function loadWeather(mode=wx.mode,fixed=wx.city,explicit=false,force=false
 }
 function startWeather(){
  if(wx.mode!=='off'){
-  if(!forecast(0)||!forecast(1)||Date.now()-wx.cache.when>20*60000)loadWeather();
+  if(!forecast(0)||!forecast(1)||!forecast(6)||Date.now()-wx.cache.when>20*60000)loadWeather();
   else wx.city=wx.cache.city
  }
 }
@@ -899,19 +876,19 @@ function weatherPanel(){
  if(wx.error)body+='<p class="wxNotice">'+esc(wx.error)+(w&&!w.sample?' 仍在显示上次预报。':'')+'</p>';
  if(w){
   const idx=day,txt=nowcast?'现在'+w.temp+'°':'全天 '+wxRange(w);
-  const condition=w.sample?'仅本次模拟':(day?'明天预报':nowcast?'现在':'今日预报');
+  const condition=w.sample?'仅本次模拟':(day?days[day]+'预报':nowcast?'现在':'今日预报');
   body+='<div class="forecastBox wx'+w.sky+'"><div class="currentWx">'+icon('sky'+w.sky)+'<div><small>'+condition+'</small><strong>'+weatherName(w.code)+'　'+(nowcast?w.temp+'°':wxRange(w))+'</strong></div><span>'+(nowcast?'全天 '+wxRange(w):days[day])+'</span></div>'+
     '<div class="wxFacts"><div>体感<b>'+(nowcast?w.nowFeel:w.feels)+'°</b></div><div>降水概率<b>'+(w.rain==null?'—':w.rain+'%')+'</b></div><div>风速上限<b>'+(w.wind==null?'—':w.wind+' km/h')+'</b></div></div></div>';
   if(w.hours.length)body+='<div class="commuteHours">'+[8,12,18,21].map((hr,i)=>{let v=w.hours.find(x=>x.hour===hr);return v?'<div><span>'+['早上','中午','傍晚','夜间'][i]+' '+hr+'时</span>'+icon('sky'+skyCode(v.code))+'<strong>'+v.temp+'°</strong></div>':''}).join('')+'</div>';
   if(active().look!=null)body+='<p class="weatherExplain">'+wearTip(active().look,tips[active().look],w)+'</p>';
   if(!w.sample)body+='<p class="sourceMeta">'+esc(wx.city.via||'所选城市')+' · '+esc(wx.cache.days[0].date.slice(5))+' '+esc(wx.cache.days[0].at||'')+' 预报 · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>';
-  const other=forecast(1-day);
-  if(other&&!other.sample)body+=row('wxOther',days[1-day]+' · '+wxSummary(other),'切换日期查看推荐');
+  const other=forecast(day?0:1);
+  if(other&&!other.sample)body+=row('wxOther',days[day?0:1]+' · '+wxSummary(other),'切换日期查看推荐');
  }else{
-  body+='<p class="weatherExplain">'+(wx.loading?'正在获取位置和天气，确认后会自动更新搭配。':'选个城市，按气温、降水和风力推荐衣服。')+'</p>'+hotCities();
+  body+='<p class="weatherExplain">'+(wx.loading?'正在获取位置和天气，确认后会自动更新搭配。':'选一个城市，按体感、降水和风力推荐穿搭。')+'</p>'+hotCities();
  }
  body+='<div class="wxLab"><div class="spread"><b>试试不同天气</b>'+(w?.sample?btn('wxReal','退出模拟','link'):'')+'</div><p>同时预览穿搭和背景，不会修改已选清单。</p><div class="sampleButtons">'+climates.map((n,i)=>btn('wxSim'+i,icon('sky'+i)+n,'',sel(w?.sample&&w.sky===i))).join('')+'</div></div>';
- body+='<div class="wxFine">首页左侧的天气按钮只换背景。自动定位会由 IPwho.is 估算城市，按城市查询 Open-Meteo 天气。可手动选城或停用。'+btn('wxPrivacy','天气与位置设置','link')+'</div>';
+ body+='<div class="wxFine">模特图左下的「背景」只换背景。自动定位会由 IPwho.is 估算城市，按城市查询 Open-Meteo 天气。可手动选城或停用。'+btn('wxPrivacy','天气与位置设置','link')+'</div>';
  modal(name,body);D.classList.add('wxPanel')
 }
 const activeCities=['北京','上海','广州','深圳','杭州','成都','重庆','南京','武汉','西安','长沙','哈尔滨'];
@@ -958,7 +935,7 @@ function wxAction(a){
   render();announce('模拟'+climates[wx.sim.sky]+'，不修改实际天气')
  }
  else if(a==='wxReal'){endSimulation();skyOverride=null;D.close();if(forecast())newChoice(active(),false);done('',false)}
- else if(a==='wxOther'){D.close();browse('day'+(1-day))}
+ else if(a==='wxOther'){D.close();browse('day'+(day?0:1))}
  else if(a==='wxFit'){const v=preferredFor(active(),active().scene);if(v!=null&&v!==active().look){record();go(v,'已按体感温度调整。')}}
  else return false;
  return true
@@ -1117,7 +1094,7 @@ function composeSheet(){
  (c.kind==='photo'?btn('uploadOutfit','重选照片','link changeShot'):'')+
  '<label class="shareCaption"><textarea id="shareNote" rows="2" maxlength="120" placeholder="说说你为什么喜欢这套穿搭（选填）" aria-label="分享文案">'+esc(c.note)+'</textarea></label>'+
  '<div class="minorBtns">'+btn('savePoster',icon('download')+'保存图片','', 'disabled')+btn('copyCaption',icon('copy')+'复制文案')+'</div>'+
- '<div class="sendBtns">'+btn('friendShare',icon('share')+'发给朋友','secondary','disabled')+btn('publishReview',icon('people')+'发到广场','primary','disabled')+'</div>'+
+ '<div class="sendBtns">'+btn('friendShare',icon('share')+'发给朋友','secondary','disabled')+btn('publishReview',icon('people')+(sharedSite?'发到广场':'发到本机广场'),'primary','disabled')+'</div>'+friendLink(c)+
  '<p class="disclose" id="shareInfo" role="status">'+(c.own||c.kind==='photo'?'包含实拍，请检查照片里的个人信息。':'')+'分享图不带编号、存放位置或城市。</p>');
  D.classList.add('composer');$('shareFile').onchange=()=>readOutfit($('shareFile').files[0],c);
  refreshCard(c)
@@ -1208,7 +1185,7 @@ const wallMode=sharedSite?'共享广场':'本机广场',heartKey='wardrobe-wall-
 let wallDB=null,wallInit=null,socialList=[],socialFocus=null,wallTab=0,wallMessage='',wallError='',wallBack=0,wallY=0,wallBusy=false,wallVersion=0;
 let wallHearts=readKey(heartKey,[]);if(!Array.isArray(wallHearts))wallHearts=[];
 let wallChannel;
-const wallNames=['推荐','已收藏','我发布的'];
+const wallNames=['推荐','已收藏',sharedSite?'我发布的':'本机发布'];
 const scopeText=sharedSite?'使用同一共享服务的人都能看到这张图和文案。':'体验版的广场发布仅保存在本机，不会公开。其他人可通过「发给朋友」收图。';
 const wallKinds={model:'AI 示范',pieces:'单品搭配',photo:'穿搭实拍',sample:'灵感示例'};
 function wallCardOK(o){
@@ -1300,7 +1277,7 @@ function wallPage(){
  syncDock('social');
  document.body.classList.add('gallerypage','socialpage');$('app').className='wallPage';$('nav').className='sitebar';$('nav').setAttribute('aria-label','穿搭广场');
  const posts=wallTab===2?socialList.filter(p=>p.mine):wallTab===1?wallHearts.map(findPost).filter(Boolean):socialList.concat(demoPosts);
- $('nav').innerHTML='<div class="showhead">'+btn('exitWall',icon('back')+days[day],'return')+'<h1>穿搭广场</h1>'+btn('newPost',icon('plus')+'发布','galleryfav addPost',label('发布我的穿搭'))+'</div>'+
+ $('nav').innerHTML='<div class="showhead">'+btn('exitWall',icon('back')+days[day],'return')+'<h1>穿搭广场</h1>'+btn('newPost',icon('plus')+(sharedSite?'发布':'本机发布'),'galleryfav addPost',label('发布我的穿搭'))+'</div>'+
  '<div class="socialTabs">'+wallNames.map((v,i)=>btn('wallTab'+i,v,'',sel(i===wallTab))).join('')+btn('wallReload',icon('flip'),'wallReload',label('刷新穿搭广场'))+'</div>';
  const feed=posts.map((post,k)=>{
   const sample=post.kind==='sample',title=esc(post.title);
@@ -1310,7 +1287,7 @@ function wallPage(){
  const empty='<div class="emptyGallery">'+icon(wallTab===2?'photo':'heart')+'<h2>'+(wallTab===2?'分享你的第一套穿搭':'还没有收藏穿搭')+'</h2><p class="small">'+(wallTab===2?scopeText:'喜欢的穿搭点个爱心，下次可以直接找回来。')+'</p>'+btn(wallTab===2?'newPost':'wallTab0',wallTab===2?'分享这套穿搭':'看看推荐','soft below')+'</div>';
  const note=wallError||wallMessage;
  $('app').innerHTML=(note?'<div class="wallMsg" role="status">'+esc(note)+btn(wallError?'wallReload':'hideMsg',wallError?'重试':icon('close'),'link',label(wallError?'重新连接':'关闭提示'))+'</div>':'')+
- (feed?'<div class="wallFeed">'+feed+'</div>':empty)+
+ (!sharedSite&&wallTab===2?'<p class="wallScope">仅保存在这台设备上。发给朋友时，可以选择分享图或复制搭配链接。</p>':'')+(feed?'<div class="wallFeed">'+feed+'</div>':empty)+
  '<div class="wallEnd"><p>'+(wallTab===2?scopeText:'标有「灵感示例」的照片是穿搭参考素材。')+'</p>'+btn('sourceInfo','素材说明','link')+btn('exitWall','返回'+days[day],'link')+'</div>'
 }
 function toggleWallHeart(post,b){
@@ -1577,7 +1554,7 @@ function coverOptions(i=null){
  const pic=i===null?{raw:draftUrl,cover:draftCoverURL}:localPhotos[i];
  const id=i==null?'new':i,picSrc=pic.cover&&!prefersOriginal?pic.cover:pic.raw;
  return '<div class="coverChooser" data-photo-id="'+id+'"><img alt="单品照片预览" id="photoShow" src="'+picSrc+'" class="front">'+
- (pic.cover?'<div class="coverToggle">'+btn('coverWhite','白底单品','',sel(!prefersOriginal))+btn('coverRaw','拍摄原图','',sel(prefersOriginal))+'</div><p class="disclose">已在本机整理白底，可随时切回原图。</p>':
+ (pic.cover?'<div class="coverToggle">'+btn('coverWhite','白底单品','',sel(!prefersOriginal))+btn('coverRaw','拍摄原图','',sel(prefersOriginal))+'</div><p class="disclose">已整理白底，可随时切回原图。</p>':
  '<p class="disclose">'+(i==null?'这次保留原图。拍单件时用纯色背景，四周留空，更容易得到白底图。':'保留拍摄原图。')+'</p>')+'</div>'
 }
 function switchCover(a){
@@ -1605,6 +1582,10 @@ async function incoming(f){
  if(cover){draftCover=cover;draftCoverURL=URL.createObjectURL(cover)}
  pending=f;
  modal('新衣物',coverOptions()+'<div class="autoNumber">保存后自动编号 · 仅存当前浏览器</div>'+inputFields(null)+btn('saveNew',icon('tick')+'保存到衣橱','primary above'));
+ let clean=loaded;
+ if(cover)try{clean=await getImageAsset(draftCoverURL)}catch{}
+ if(!D.open||ticket!==photoJob||!$('pieceKind'))return;
+ applyPhotoTags(clean,!!cover);
  if(intakeFlow?.slot!=null){$('name').value=publicName(intakeFlow.slot);$('name').setAttribute('title','按你选择的单品预填，可修改')}
 }
 function edit(i,back){
@@ -1722,7 +1703,7 @@ function settleChoices(restore=false){
    if(l!=null&&!details[l].all.includes(sceneList[d.scene]))d.scene=sceneList.indexOf(details[l].sc);
    if(k===day)prior=null
   }
-  if(restore&&forecast(k))newChoice(d,false)
+  if(restore&&(forecast(k)||Object.keys(pics).length))newChoice(d,false)
  }
 }
 function loadDay(source,initial=false){
@@ -1734,14 +1715,15 @@ function rollCalendar(){
  if(!wearReady||localDay===dateKey(0))return false;
  if(D.open)D.close();
  const was=stampToday(),data=read();daySnapshot=storedCalendar();
- if(storageWarning){data.laundry=s.laundry;data.wearLog=s.wearLog;data[civilKey(was+1)]=s.d[1]}
- localDay=dateKey(0);day=0;skyOverride=null;wx.sim=null;resetWearSheets();
+ if(storageWarning){data.laundry=s.laundry;data.wearLog=s.wearLog;s.d.forEach((d,i)=>{data[civilKey(was+i)]=beforeSimulation(d)})}
+ localDay=dateKey(0);days.splice(0,days.length,...rollingLabels());day=0;skyOverride=null;wx.sim=null;resetWearSheets();
  loadDay(data);render();announce('已切换到今天，最近穿过和在洗的衣物继续暂停推荐。');return true
 }
 function saveDays(){
  if(wardrobeChangesPending())return;
  const first=stampToday();
- const payload={laundry:s.laundry,wearLog:s.wearLog||[],[civilKey(first)]:beforeSimulation(s.d[0]),[civilKey(first+1)]:beforeSimulation(s.d[1])};
+ const payload={laundry:s.laundry,wearLog:s.wearLog||[]};
+ s.d.forEach((d,i)=>{payload[civilKey(first+i)]=beforeSimulation(d)});
  try{const raw=JSON.stringify(payload);localStorage.setItem(key,raw);daySnapshot=raw;storageWarning=false}
  catch{storageWarning=true;announce('存储空间不足，本次改动只保留到关闭页面。')}
 }
@@ -1765,7 +1747,7 @@ function coatType(txt){
  return ''
 }
 function matchesPurpose(slot,proposed,d=active()){
- const wanted=publicName(slot),name=info[proposed]?.name||'';
+ const wanted=publicName(slot),name=pieceName(proposed);
  if(!name)return false;
  const target=coatType(wanted),own=coatType(name);
  if(target&&target!==own)return false;
@@ -1790,7 +1772,7 @@ function fillExactPlan(l,d=active()){
 function planNow(l){
  const d=active();
  if(!canRecommend(l,d))return blocked('这套有近期穿过、在洗或暂不可用的单品，请换一套。');
- record();fillExactPlan(l,d);selectPlan(l,d);d.picked=true;
+ record();if(assignShown(l,d)===null){undo=null;return announce('衣橱有更新，请重新确认单品。')}selectPlan(l,d);d.picked=true;
  done('已选好'+days[day]+'的搭配。');checklist()
 }
 function changeLaundry(i,where='home'){
@@ -1860,7 +1842,7 @@ async function refreshLocalPiece(i){
   const tx=db.transaction(['originals','details']);
   const [photo,meta]=await Promise.all([isPhoto(i)?request(tx.objectStore('originals').get(i-6)):null,request(tx.objectStore('details').get(i))]);
   if(isPhoto(i)&&photo){
-   info[i]=meta||{name:photo.name,place:photo.place,original:!!photo.original};
+   info[i]=meta||{name:photo.name,kind:photo.kind,color:photo.color,place:photo.place,original:!!photo.original};
    setPhotoItem(i,URL.createObjectURL(photo.blob),photo.cover?URL.createObjectURL(photo.cover):'')
   }else if(isPhoto(i)){discardPhoto(i);delete info[i]}
   else if(meta&&validGarment(i))info[i]=meta;
@@ -1898,9 +1880,9 @@ function wornTodayPanel(d){
 function planFeedback(d){
  if(isLogged(d)){
   const count=planProblems(s.d[1]).length;
-  return count?btn('tomorrowFix',icon('calendar')+'<span>明天的计划有 '+count+' 件要换</span><strong>调整</strong>'+icon('next'),'planWarning'):''
+  return count?btn('tomorrowFix',icon('calendar')+'<span>明天的计划有 '+count+' 件要换</span><strong>调整</strong>'+icon('next'),'planWarning'):issueBanner()
  }
- return '<div class="feedback wearFeedback"><span class="saved">'+icon('tick')+(day?'已安排到明天':'已选好 · 未记穿着')+'</span>'+
+ return '<div class="feedback wearFeedback"><span class="saved">'+icon('tick')+(day?'已安排到'+days[day]:'已选好 · 未记穿着')+'</span>'+
   (day===0?btn('worn',custom(d.look)?'记录已穿':'试记已穿','plainlink'):'')+btn('clear','取消选择','plainlink')+'</div>'
 }
 function routineNotice(){
@@ -1920,9 +1902,9 @@ function wearNav(){
 function closetGroups(found,q){
  const photos=found.filter(isPhoto),samples=found.filter(i=>!isPhoto(i));
  const grid=arr=>'<div class="fullgrid">'+arr.map(i=>tile(i,'all')).join('')+'</div>';
- if(!found.length)return '<p class="info">没找到这件，试试编号、名称或位置。</p>';
- const mine=photos.length?'<div class="wearSection">我的衣服 · '+photos.length+' 件</div>'+grid(photos):q?'':'<div class="closetEmpty">还没有自己的衣物，拍一件常穿的试试。</div>';
- return mine+(samples.length?'<details class="sampleDrawer" '+(q||!photos.length?'open':'')+'><summary>示例衣橱 · '+samples.length+' 件</summary>'+grid(samples)+'</details>':'')
+ if(!found.length)return '<p class="info">'+(q?'没找到这件，试试编号、名称或位置。':pieceState===2?'还没有在洗的实拍衣物。':pieceState===3?'近 7 天还没记过实拍衣物。':'暂时没有符合条件的衣物。')+'</p>';
+ const mine=photos.length?(q||pieceState?'<div class="wearSection">我的衣服 · '+photos.length+' 件</div>':wardrobeIntro())+grid(photos):q?'':wardrobeIntro();
+ return mine+(samples.length?'<details class="sampleDrawer" '+(q?'open':'')+'><summary>示例衣橱 · '+samples.length+' 件</summary>'+grid(samples)+'</details>':'')
 }
 function tileStatus(i){
  const until=restUntil(i);
@@ -1946,16 +1928,16 @@ function quickRecordRow(i){
 }
 function checklistFooter(ready,d,l){
  const logged=isLogged(d),demo=!custom(l,d);
- let intro=day?'明天的计划只用于备衣。穿过后再记录。':logged?'已记录实际穿过的单品，洗衣状态单独管理。':'选好、拿齐都不算已穿。穿过后再记录，7 天内不重复推荐。';
+ let intro=day?days[day]+'的计划只用于备衣。穿过后再记录。':logged?'已记录实际穿过的单品，洗衣状态单独管理。':'选好、拿齐都不算已穿。穿过后再记录，7 天内不重复推荐。';
  if(!day&&demo&&!logged)intro='这套是示例。试记只影响示例推荐，不会记入你的实拍衣物。';
- const tools=day?btn('close',ready?'已备齐':'留到明天看','primary'):
+ const tools=day?btn('close',ready?'已备齐':'留到'+days[day]+'看','primary'):
   '<div class="wearFootButtons">'+btn('close',ready?'完成':'先收起','secondary')+
   btn(logged?'wearLog':'worn',logged?'查看穿着记录':demo?'试记已穿':'记录已穿','primary')+'</div>';
  return '<div class="listBottom wearFooter"><p>'+intro+'</p>'+tools+'<div class="spread">'+btn('share',icon('share')+'分享穿搭','plainlink')+
  (logged?btn('clear','另选一套','plainlink'):undo&&note.includes('选好')?btn('undo','撤销这次选择','plainlink'):btn('clear','取消这套','plainlink'))+'</div></div>'
 }
 function openWear(single=null){
- if(day!==0)return blocked('明天的搭配只是计划，实际穿过后再记。');
+ if(day!==0)return blocked(days[day]+'的搭配只是计划，实际穿过后再记。');
  const d=active();
  if(single==null&&isLogged(d))return historyHub('recent');
  if(single==null&&planProblems(d).length)return beginRepair();
@@ -2021,7 +2003,7 @@ function finishWear(b){
  modal(r.demo?'已试记穿搭':'已记录今天的穿着',
  '<p class="wearLead">'+tip+'洗衣状态可单独标记。</p>'+
  '<div class="wearMini">'+ev.items.map(i=>'<span class="box">'+item(i)+'</span>').join('')+'</div>'+
- (follow?btn('tomorrowFix',icon('calendar')+'<span>明天的计划有 '+follow+' 件要换<small>'+(follow===outfits[s.d[1].plan].length?'原计划已保留，点这里调整':'其余单品和已拿进度已保留')+'</small></span>'+icon('next'),'planWarning'):'')+
+ (follow?btn('tomorrowFix',icon('calendar')+'<span>明天的计划有 '+follow+' 件要换<small>'+(follow===outfits[s.d[1].plan].length?'原计划已保留，点这里调整':'其余单品和已拿进度已保留')+'</small></span>'+icon('next'),'planWarning'):issueBanner())+
  (storageWarning?'<p class="wearAlert">存储空间不足，记录只能保留到关闭页面。</p>':'')+
  '<div class="wearFootButtons">'+btn('wearLog','穿着与洗衣','secondary')+btn('close','完成','primary')+'</div>'+btn('cancelEvent-'+ev.id,'刚才点错了，撤销','link undoWear'));
  D.classList.add('wearSheet')
@@ -2197,7 +2179,7 @@ function appearanceLabel(){return toneNames[tones.indexOf(toneChoice)]}
 function setTint(){
  const dark=toneChoice==='dark'||(toneChoice==='system'&&darkSystem.matches);
  document.documentElement.dataset.tone=dark?'dark':'light';
- $('themeTint').content=dark?'#000000':'#f5f5f7'
+ $('themeTint').content=dark?'#111412':'#f6f7f4'
 }
 setTint();
 if(darkSystem.addEventListener)darkSystem.addEventListener('change',setTint);else darkSystem.addListener?.(setTint);
@@ -2208,7 +2190,7 @@ function appearanceSheet(feedback=''){
  D.classList.add('toneSheet')
 }
 const dockTargets=[
- ['home','iosHome','daily','推荐','穿搭推荐'],
+ ['home','iosHome','daily','今日','穿搭推荐'],
  ['gallery','openGallery','squares','搭配','全部穿搭'],
  ['social','community','people','广场','穿搭广场'],
  ['wardrobe','closet','wardrobe','衣橱','我的衣橱']
@@ -2227,11 +2209,7 @@ function syncDock(destination){
  n.dataset.current=destination;
  n.style.setProperty('--current',Math.max(0,dockTargets.findIndex(t=>t[0]===destination)));
 }
-function homeHeading(d,saved){
- const t=saved&&isLogged(d)?'今日记录':day?'明日穿搭':'今日穿搭';
- const picker='<div class="tabs dayControl" role="group" aria-label="选择日期" data-day="'+day+'">'+days.map((n,i)=>btn('day'+i,n+(s.d[i].plan!==null?'<i class="dot"></i>':''),day===i?'chosen':'',sel(day===i)+' '+label(n+(s.d[i].plan!==null?'，有穿搭计划':'')))).join('')+'</div>';
- return '<div class="dayHead"><h1>'+t+'</h1>'+picker+weatherLine()+'</div>'
-}
+function homeHeading(d,saved){return dailyHeader(d,saved)}
 function searchStart(){return '<div class="closetSearch">'+icon('find')}
 function revealPersonalLook(){
  // A wardrobe action may now begin on any tab. Show the outfit the user changed.
@@ -2244,7 +2222,7 @@ function revealPersonalLook(){
  window.scrollTo(0,0)
 }
 function touchUI(a,b){
- if(!stillMotion.matches&&view==='home'&&(a==='day0'||a==='day1'||a==='next'||/^venue\d+$/.test(a))){
+ if(!stillMotion.matches&&view==='home'&&(/^day[0-6]$/.test(a)||a==='next'||/^venue\d+$/.test(a))){
   const originalDay=day,originalLook=active().look;
   requestAnimationFrame(()=>{
    if(view!=='home'||D.open)return;
@@ -2261,6 +2239,7 @@ function touchUI(a,b){
  if(a==='openCollection'){showGallery();return true}
  if(!b?.closest?.('#appDock'))return false;
  if(a==='iosHome'){
+   if(day!==0){revealPersonalLook();browse('day0');window.scrollTo(0,0);return true}
   if(view==='gallery')leaveGallery(true);
   else if(view==='social'){exitWall();window.scrollTo(0,0)}
   else window.scrollTo({top:0,behavior:stillMotion.matches?'instant':'smooth'});

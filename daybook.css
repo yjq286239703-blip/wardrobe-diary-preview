@@ -1,0 +1,281 @@
+/* Daily decision: one outfit, one line of advice and its actual pieces. */
+:root,:root[data-tone=light]{--moss:#205542;--mint:#e6f1e9;--tint:#205542;--blue:#205542;--green:#205542;--ink:#19251f;--cream:#f6f7f4;--soft-line:#e3e7e1;--slate:#626e67;--pearl:#fff}
+:root[data-tone=dark]{--moss:#94d6b5;--mint:#243e31;--tint:#97dcb9;--blue:#97dcb9;--green:#97dcb9;--ink:#f1f6f1;--cream:#111412;--soft-line:#333b38;--slate:#aab6ae;--pearl:#202522}
+body:not(.gallerypage){background:var(--cream);color:var(--ink)}
+#app .todayFrame .dayHead{display:block;padding:0;min-width:0}
+#app .dateTop,#app .dayMeta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#app .dateTop h1{margin:0;white-space:nowrap;font-size:clamp(22px,5.8vw,31px);letter-spacing:-.045em;line-height:1.25;font-weight:700;color:var(--ink)}
+#app .dayControl{width:auto;min-width:0;display:flex;align-items:center;padding:3px;gap:1px;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none;border-radius:14px}
+#app .dayControl:before,#app .dayControl:after{display:none}
+#app .dayControl button{display:flex;justify-content:center;align-items:center;gap:3px;min-height:32px;width:auto;flex:none;padding:0 12px;color:var(--slate);font-size:14px;font-weight:530;border-radius:11px}
+#app .dayControl button svg{width:15px;height:15px}
+#app .dayControl button.chosen{background:var(--pearl);color:var(--ink);box-shadow:0 1px 4px #19261d1a;font-weight:660}
+#app .dayControl button .dot{background:var(--moss);left:auto;right:4px;top:5px}
+#app .dayControl button .conflict{background:#b75625}
+#app .dayMeta{margin-top:10px;gap:12px;font-size:14px;color:var(--slate);line-height:1.4}
+#app .dayMeta .calendarStamp{white-space:nowrap;border-right:1px solid var(--soft-line);padding-right:12px}
+#app .dayMeta .weather{margin:0;display:block;min-width:0;flex:1;overflow:hidden}
+#app .dayMeta .wxEntry,#app .tasteLink{box-shadow:none;background:none;display:inline-flex;align-items:center;gap:4px;color:var(--slate);font-weight:520;font-size:14px;min-height:34px;padding:0;max-width:100%;line-height:1.35}
+#app .dayMeta .wxEntry b{font-weight:500}
+#app .dayMeta .wxEntry svg,#app .tasteLink svg{color:var(--moss);width:17px;height:17px;flex:none}
+#app .dayMeta .wxEntry .caret{width:14px}
+#app .tasteLink{flex:none;padding:0 3px}
+#app .quickbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:0;margin:20px 0 0;background:none;overflow:visible;border:0;box-shadow:none}
+#app .quickbar .qbutton{margin:0;padding:0 4px;min-width:0;border:0;min-height:40px;width:auto;font-size:15px;font-weight:520;border-radius:14px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%, transparent);box-shadow:none;display:inline-flex;gap:3px;align-items:center;justify-content:center}
+#app .quickbar button[aria-pressed=true]{background:var(--moss);color:var(--pearl);font-weight:650}
+#app .hero .changeSky,#app .hero .togglePhoto{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:5px;background:#ffffffcf;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 8px #13261d0a;color:#263a31;min-height:36px;font-size:13px;left:16px;bottom:16px;border-radius:19px;padding:0 12px}
+#app .hero .togglePhoto{left:50%;transform:translateX(-50%);white-space:nowrap}
+#app .hero .bigBtn{touch-action:pan-y pinch-zoom}
+#app .hero .changeSky svg{width:17px;height:17px}
+#app .hero .poseControl{bottom:16px;left:50%;transform:translateX(-50%)}
+#app .whyToday{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 16px}
+#app .whyToday .tip{color:var(--slate);font-size:15px;margin:0;line-height:1.55;padding:0}
+#app .matchhelp{margin:0;gap:4px;display:inline-flex;justify-content:flex-start;align-items:center;color:var(--moss);font-weight:600;font-size:14px;min-height:28px}
+#app .choices .caption{font-size:clamp(23px,2vw,30px);letter-spacing:-.025em;color:var(--ink);font-weight:680;line-height:1.32}
+#app .choices .plainlink{min-height:32px;color:var(--moss);margin:0;gap:2px;font-size:14px}
+#app .choices .products{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;align-items:start;margin:0}
+#app .choices .products .product{max-width:none;min-width:0;width:100%;padding:0;display:flex;align-items:center;flex-direction:column;gap:0}
+#app .choices .products .box{border:1px solid #15191609;box-shadow:0 2px 6px #0c170b03;background:white;border-radius:18px;aspect-ratio:1;min-height:0;height:auto;width:100%;max-width:100%;margin:0}
+#app .choices .products .nm{color:var(--ink);font-size:14px;margin:9px 0 0;line-height:1.35;max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .choices .products .sku{color:var(--slate);font-size:12px;margin:2px 0 0;line-height:1.35}
+#app .lower .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:12px;margin:0}
+#app .lower .actions button{border:0;border-radius:17px;box-shadow:none;min-height:55px;font-size:17px;gap:8px;font-weight:650;margin:0;padding:0 6px}
+#app .lower .actions .secondary{background:var(--pearl);color:var(--moss);border:1px solid var(--soft-line)}
+#app .lower .actions .primary,#app .lower .actions .selected,body .primary,#appDock .dockCamera{background:var(--moss);color:var(--pearl)}
+#app .lower .actions .selected{background:var(--moss);color:var(--pearl)}
+#app .moreActions{margin:0;padding:0;display:block}
+#app .moreActions .quiet{margin:8px 0 0;padding:0;display:flex;justify-content:center;gap:27px}
+#app .moreActions .quiet button{font-size:14px;min-height:36px;color:var(--slate);display:flex;align-items:center;gap:5px}
+#app .showMoreArea{display:none}
+#appDock .dockTab[aria-current=page],#appDock .appBrand .brandMark{color:var(--moss)}
+#app .emptyArt{display:grid;place-content:center;justify-items:center;gap:14px;background:var(--mint);border-radius:25px;padding:20px}
+#app .emptyArt svg{width:54px;height:54px;color:var(--moss)}
+@media(min-width:800px){
+ body:not(.gallerypage) .page{max-width:1192px;width:100%;margin:0 auto;padding:0 clamp(24px,4.5vw,56px)}
+ body:not(.gallerypage) #app:has(.todayFrame){display:block;width:100%;margin:0;padding:0}
+ body:not(.gallerypage) #app .todayFrame{display:grid;align-items:center;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:clamp(32px,5.2vw,78px);row-gap:0;width:100%;max-width:none;min-height:0;margin:clamp(20px,4vh,52px) auto;padding:0}
+ body:not(.gallerypage) #app .todayFrame .intro{grid-area:1/2;align-self:end;padding:0;margin:0;min-width:0}
+ body:not(.gallerypage) #app .todayFrame .imageCol{grid-area:1/1/4/2;position:relative;align-self:stretch;width:100%;max-width:none;min-height:clamp(545px,calc(100svh - 162px),725px);margin:0;display:block;container-type:inline-size}
+ body:not(.gallerypage) #app .todayFrame .imageCol .hero{height:100%;max-height:none;min-height:0;width:100%;border-radius:30px;position:absolute;inset:0}
+ body:not(.gallerypage) #app .todayFrame .choices{grid-area:2/2;margin:0;align-self:center;padding:clamp(20px,4vh,40px) 0 0;min-width:0}
+ body:not(.gallerypage) #app .todayFrame .lower{grid-area:3/2;align-self:start;min-width:0;margin:0;padding:clamp(20px,4vh,40px) 0 0}
+ #app .todayFrame .intro .planWarning{margin-top:10px}
+ #app .dateTop h1{font-size:clamp(24px,2.45vw,34px)}
+}
+@media(min-width:800px) and (max-width:1050px){
+ #app .dayControl button{padding-inline:8px;font-size:13px}
+ #app .dayMeta .calendarStamp{display:none}
+ #app .quickbar .qbutton{font-size:14px}
+ #app .choices .caption{font-size:22px}
+ #app .whyToday .tip{font-size:14px}
+ #app .choices .products{gap:7px}
+ #app .choices .products .nm{font-size:13px}
+}
+@media(max-width:799px){
+ #app .todayFrame .intro{padding:calc(10px + env(safe-area-inset-top,0px)) 0 0}
+ #app .dayControl{padding:3px;border-radius:13px}
+ #app .dayControl button{font-size:13px;padding-inline:11px;min-height:30px;border-radius:10px}
+ #app .dateTop h1{font-size:clamp(21px,6.3vw,29px)}
+ #app .dayMeta{margin-top:2px}
+ #app .dayMeta .calendarStamp{display:none}
+ #app .dayMeta .wxEntry,#app .tasteLink{font-size:13px;min-height:31px}
+ #app .quickbar{margin:5px 0 10px;gap:6px}
+ #app .quickbar .qbutton{font-size:14px;min-height:35px;border-radius:12px;padding:0 3px}
+ #app .hero .changeSky,#app .hero .togglePhoto{left:11px;bottom:11px;font-size:12px;min-height:33px;padding-inline:10px}
+ #app .hero .togglePhoto{left:50%}
+ #app .hero .poseControl{bottom:11px}
+ .page #app .todayFrame .choices{padding:10px 1px 0;margin:0}
+ #app .choices .caption{font-size:20px}
+ #app .choices .plainlink{font-size:13px;min-height:29px}
+ #app .whyToday{margin:1px 0 10px;gap:3px}
+ #app .whyToday .tip{font-size:13px;line-height:1.45;display:block;max-height:none;white-space:normal}
+ #app .matchhelp{font-size:12.5px;min-height:25px}
+ #app .choices .products{gap:8px}
+ #app .choices .products .box{border-radius:15px;max-width:90px}
+ #app .choices .products .nm{font-size:12px;margin-top:5px}
+ #app .choices .products .sku{font-size:11px;margin-top:0}
+ .page #app .todayFrame .lower{padding:12px 0 0;margin:0}
+ #app .lower .actions{gap:9px}
+ #app .lower .actions button{font-size:16px;min-height:49px;border-radius:16px}
+ #app .lower .moreActions{display:none}
+ #app .todayFrame{--heroMin:200px}
+}
+@media(max-width:370px),(max-height:720px) and (max-width:799px){
+ #app .todayFrame .intro{padding-top:calc(5px + env(safe-area-inset-top,0px))}
+ #app .dateTop h1{font-size:21px}
+ #app .dayControl button{padding:0 8px;min-height:28px;font-size:12.5px}
+ #app .dayMeta{margin-top:0}
+ #app .dayMeta .wxEntry,#app .tasteLink{min-height:27px;font-size:12.5px}
+ #app .quickbar{margin:3px 0 7px;gap:4px}
+ #app .quickbar .qbutton{min-height:32px;font-size:13px}
+ .page #app .todayFrame .choices{padding-top:6px}
+ #app .choices .caption{font-size:18px}
+ #app .whyToday{margin:0 0 6px}
+ #app .whyToday .tip{font-size:12px}
+ #app .choices .products .box{max-width:clamp(52px,10vh,70px);border-radius:12px}
+ #app .choices .products .nm{margin-top:3px;font-size:11px}
+ #app .choices .products .sku{font-size:10.5px}
+ .page #app .todayFrame .lower{padding-top:7px}
+ #app .lower .actions button{min-height:44px;font-size:14px;border-radius:14px}
+ #app .todayFrame{--heroMin:159px}
+}
+@media(max-width:345px){
+ #app .dayControl button{padding-inline:7px}
+ #app .dayControl button svg{display:none}
+ #app .dateTop h1{font-size:20px}
+ #app .hero .togglePhoto,#app .hero .poseControl{padding-inline:8px;font-size:11px}
+}
+#appDock .appBrand .brandMark{background:linear-gradient(150deg,#498069,#143e32);color:white;box-shadow:0 2px 6px #193b2b19}
+#appDock .dockTab[aria-current=page]::before{background:var(--mint)}
+#appDock .dockCamera,#appDock .dockCamera:focus-visible{background:var(--moss);color:var(--pearl)}
+#appDock .dockTabs:before{background:var(--mint)}
+#sheet .sheetHead h2{letter-spacing:-.025em}
+body #sheet:not(.lightbox) :is(button.primary,.camera .primary),body #app .addPost{background:var(--moss);color:var(--pearl)}
+body #sheet :is(button.link,.link,.plainlink,.disclose button,a),body.gallerypage :is(.showhead .return,.showhead .galleryfav:not(.addPost),.postLine button,.postLine svg,.link){color:var(--moss)}
+body.gallerypage :is(.fchip,.wallTabs button)[aria-pressed=true]{color:var(--pearl);background:var(--moss)}
+#sheet.weekSheet{max-width:550px}
+#sheet.weekSheet .sheetBody{padding-bottom:0}
+#sheet .weekDays{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+#sheet .weekNote,#sheet .weekFoot p{font-size:13px;line-height:1.5;color:var(--slate);margin:0 0 9px}
+#sheet .weekRow{display:flex;align-items:center;border-bottom:1px solid var(--soft-line);min-height:66px;padding:5px 0}
+#sheet .weekRow:last-child{border:0}
+#sheet .weekPick{display:grid;grid-template-columns:38px 43px minmax(0,1fr) auto;align-items:center;gap:11px;text-align:left;padding:0;flex:1 1 0;min-width:0;line-height:1.4}
+#sheet .weekDate,#sheet .weekInfo{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:12px;color:var(--slate);font-weight:430;line-height:1.45}
+#sheet .weekDate b,#sheet .weekInfo b{font-size:15px;font-weight:620;color:var(--ink);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#sheet .weekInfo small{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--slate);white-space:nowrap}
+#sheet .weekInfo svg{width:14px;height:14px;color:var(--moss)}
+#sheet .weekArt{display:grid;place-items:center;height:58px;width:43px;background:var(--cream);border-radius:11px;position:relative;overflow:hidden}
+#sheet .weekArt .weekLook{height:100%;width:100%;position:absolute;inset:0;background:#f1efea;display:flex;justify-content:center;align-items:center;border-radius:11px}
+#sheet .weekArt .bodyFigure{height:95%;position:relative;width:auto;flex-shrink:0}
+#sheet .weekArt svg{color:var(--slate);width:18px;height:18px}
+#sheet .weekBadge{font-size:11.5px;white-space:nowrap;border-radius:9px;padding:3px 7px;background:var(--cream);color:var(--slate);font-weight:500}
+#sheet .weekBadge.planned{color:var(--moss);background:var(--mint)}
+#sheet .weekBadge.warning{background:#fff2dc;color:#834420}
+#sheet .reroll{width:39px;min-height:49px;padding:0;display:flex;align-items:center;justify-content:flex-end;color:var(--moss)}
+#sheet .reroll svg{width:19px;height:19px;margin-right:4px}
+#sheet .weekMode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--cream);border-radius:14px;padding:3px;margin-bottom:10px}
+#sheet .weekMode button{min-height:35px;font-size:14px;padding:0 4px;border-radius:11px;font-weight:500;color:var(--slate)}
+#sheet .weekMode button[aria-pressed=true]{background:var(--pearl);color:var(--moss);box-shadow:0 1px 4px #15251917;font-weight:650}
+#sheet .weekFoot{padding:12px 0 max(16px,env(safe-area-inset-bottom));background:var(--pearl)}
+#sheet.skyChoices .skyRail{inset:auto;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 8px;padding:0;gap:7px;background:none;box-shadow:none;position:static;max-width:none;width:100%}
+#sheet.skyChoices .skyBtn{display:flex;font-size:13px;gap:5px;flex-direction:column;align-items:center;justify-content:center;min-height:68px;color:var(--ink);background:var(--cream);border-radius:14px;padding:7px 4px;width:100%;height:auto}
+#sheet.skyChoices .skyBtn[aria-pressed=true]{background:var(--mint);color:var(--moss)}
+#sheet.skyChoices .skyBtn span{display:block}
+#sheet.skyChoices .skyBtn svg{width:23px;height:23px}
+#sheet.skyChoices .skyReset{position:static;transform:none;min-height:41px;color:var(--moss);background:transparent;gap:5px;display:flex;align-items:center}
+#sheet.skyChoices .skyReset svg{height:16px;width:16px}
+@media(max-width:799px){
+ #sheet.weekSheet{width:100%;max-width:100%}
+ #sheet .weekPick{gap:9px;grid-template-columns:34px 41px minmax(0,1fr) auto}
+ #sheet .weekArt{width:41px}
+ #sheet .weekFoot{background:transparent}
+ #sheet .weekInfo b{font-size:14.5px}
+ #sheet .reroll{width:34px}
+ #app .lower{position:relative}
+ #app .lower .moreActions{display:block;position:absolute;top:100%;width:100%;padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+ #app .moreActions .quiet button{font-size:13px;min-height:40px}
+}
+@media(max-width:365px){
+ #sheet .weekPick{gap:6px;grid-template-columns:31px 32px minmax(0,1fr) auto}
+ #sheet .weekArt{height:48px;width:32px}
+ #sheet .weekBadge{padding:2px 4px;font-size:11px}
+ #sheet .weekInfo small{font-size:11.5px}
+ #sheet .weekInfo b,#sheet .weekDate b{font-size:13px}
+ #sheet .reroll{width:30px}
+}
+@media(hover:hover){#app .quickbar .qbutton:not([aria-pressed=true]):hover,#sheet .weekPick:hover{background:var(--mint)}}
+@media(prefers-reduced-motion:no-preference){#app .quickbar button,#app .products .product,#appDock button,#sheet .weekRow button{transition:transform .18s ease,background-color .18s ease}#app .quickbar button:active,#app .products .product:active,#sheet .weekPick:active{transform:scale(.97)}}
+#sheet .quickTags{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;font-size:14px;font-weight:570}
+#sheet .quickTags select{display:block;color:var(--ink);background:var(--cream);font-size:16px;font-family:inherit;width:100%;height:44px;margin-top:6px;border:1px solid var(--soft-line);border-radius:13px;padding:0 10px}
+#sheet .tagHelp{margin:6px 0 0;font-size:12.5px;color:var(--slate)}
+#sheet .wardrobeFilter,.prefOptions,.prefTags{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#sheet .wardrobeFilter{margin-top:12px}
+#sheet .wardrobeFilter button,#sheet .prefOptions button,#sheet .prefTags button,#app .ownOnly{display:inline-flex;align-items:center;gap:5px;padding:0 13px;min-height:37px;font-size:14px;color:var(--ink);font-weight:500;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#sheet .wardrobeFilter button[aria-pressed=true],#sheet .prefOptions button[aria-pressed=true],#sheet .prefTags button[aria-pressed=true],#app .ownOnly[aria-pressed=true],body.gallerypage .socialTabs button[aria-pressed=true]{background:var(--moss);color:var(--pearl)}
+#sheet .closetSummary{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 0 10px;font-size:15px}
+#sheet .closetSummary button{font-weight:500;color:var(--moss);font-size:13px;gap:3px;min-height:36px}
+#sheet .closetSummary svg{width:15px;height:15px}
+#app .ownOnly{margin-bottom:12px}
+#app .ownOnly svg{width:17px;height:17px}
+#sheet .smallStart,#sheet .prefPhoto,#sheet .templateAction{background:var(--mint);padding:15px;margin:9px 0 13px;border-radius:18px;color:var(--moss);font-size:15px;text-align:left;display:flex;align-items:center;gap:12px;width:100%;position:relative}
+#sheet .smallStart p,#sheet .prefPhoto small,#sheet .templateAction small{display:block;margin-top:3px;font-size:13px;font-weight:430;line-height:1.55;color:var(--slate)}
+#sheet .smallStart svg{height:36px;width:36px;flex-shrink:0}
+#sheet .prefPhoto svg,#sheet .templateAction svg{height:23px;width:23px;flex-shrink:0}
+#sheet .prefPhoto svg:last-of-type,#sheet .templateAction svg:last-of-type{width:16px;margin-left:auto}
+#sheet .templateAction{margin:10px 0 0;gap:11px;padding:12px 14px}
+#sheet .templateInput{width:100%;font-size:16px;padding:7px;color:var(--ink);background:var(--cream);border:1px solid var(--soft-line);border-radius:11px}
+#sheet .friendLook{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--moss);margin:0 0 12px}
+#sheet .friendLook svg{width:19px;height:19px}
+#sheet .personalCopy{font-weight:660;color:var(--moss)}
+#app .wallScope{margin-bottom:16px;color:var(--slate);font-size:14px}
+#sheet .prefBody{display:grid;gap:19px;color:var(--ink)}
+#sheet .prefRow,#sheet .prefMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#sheet .prefRow b,#sheet .prefBody b,#sheet .templateAction b{font-size:15px;font-weight:630}
+#sheet .prefBody b+small:not(.prefPhoto small){font-size:13px;color:var(--slate);margin-left:8px}
+#sheet .prefTags{margin-top:9px}
+#sheet .prefTags button{min-height:35px;padding:0 11px;font-size:13px}
+#sheet .prefPhoto{margin:0 0 15px;padding:13px;cursor:pointer}
+#sheet .prefPhoto img{width:42px;height:42px;object-fit:cover;border-radius:11px}
+#sheet .prefPhoto input{position:absolute;inset:0;height:100%;width:100%;opacity:0;cursor:pointer}
+#sheet .prefPhoto:focus-within{outline:2px solid var(--moss)}
+#sheet .swatchList{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:4px}
+#sheet .swatch{width:100%;min-height:42px;padding:0;display:grid;place-items:center}
+#sheet .swatch i{width:78%;max-width:31px;aspect-ratio:1;border-radius:50%;border:1px solid #152c211f}
+#sheet .swatch[aria-pressed=true] i{outline:2px solid var(--moss);outline-offset:2px}
+#sheet .preferenceNotice{margin:9px 0 15px;font-size:13px;color:var(--slate)}
+#sheet .prefActions{display:grid;grid-template-columns:1fr 2fr;gap:11px}
+#app .lower .undoBox{background:var(--mint);color:var(--moss);border-radius:13px}
+#app .lower :is(.undoBox button,.plainlink,.link,.saved){color:var(--moss)}
+#sheet .camera .primary input{color:transparent}
+@media(max-width:380px){
+ #sheet .prefOptions button,#sheet .wardrobeFilter button{padding:0 9px;font-size:13px}
+ #sheet .prefTags{gap:6px}
+ #sheet .prefTags button{font-size:13px;padding-inline:10px}
+ #sheet .prefPhoto small,#sheet .templateAction small{font-size:12px}
+ #sheet .prefBody{gap:13px}
+ #sheet .quickTags{margin-top:10px}
+ #sheet .prefBody b{font-size:14px}
+}
+#sheet .swatch{grid-template-columns:minmax(0,1fr)} #sheet .swatch i{display:block;width:min(6.5vw,30px);height:min(6.5vw,30px)}
+#sheet .coverChooser{display:grid;grid-template-columns:clamp(98px,29vw,142px) minmax(0,1fr);gap:10px 16px;align-items:center;width:100%;margin:4px 0 8px;max-width:none}
+#sheet .coverChooser #photoShow{grid-column:1;grid-row:1/3;display:block;object-fit:contain;aspect-ratio:1;width:100%;height:auto;max-height:none;border-radius:19px;margin:0;border:1px solid var(--soft-line)}
+#sheet .coverChooser .coverToggle{grid-column:2;grid-row:1;margin:0;padding:3px;justify-self:stretch;align-self:end;width:100%;max-width:none;display:grid;grid-template-columns:1fr 1fr;border-radius:14px;gap:0}
+#sheet .coverChooser .coverToggle button{font-size:13px;white-space:nowrap;min-height:35px;padding:0 2px;border-radius:11px}
+#sheet .coverChooser .disclose{grid-column:2;grid-row:1/3;text-align:left;font-size:13px;margin:0;padding:0;line-height:1.52}
+#sheet .coverChooser .coverToggle+.disclose{grid-row:2;align-self:start}
+#sheet .coverChooser+.autoNumber{text-align:left;font-size:12.5px;margin:7px 0 0;color:var(--slate)}
+#sheet .quickTags~.field{margin-top:13px;font-size:14px}
+#sheet .quickTags~.field input{margin-top:5px;min-height:44px;font-size:16px}
+#sheet .quickTags~.fixLine{margin:8px 0 0}
+#sheet .quickTags~.notice:empty{display:none}
+#sheet.weekSheet .weekFoot{position:sticky;z-index:3;bottom:0;background:var(--surface,var(--pearl));border-top:1px solid var(--soft-line)}
+#sheet.weekSheet .weekFoot p{margin-bottom:6px}
+#sheet.weekSheet .weekFoot button{min-height:46px}
+#sheet .fixLine button{color:var(--moss)}
+#app .lower .wearFeedback :is(.link,.plainlink),#sheet #count,#sheet .wearHint svg{color:var(--moss)}
+#sheet .tally i{background:var(--moss)}
+#sheet .checkarea[aria-pressed=true] .roundCheck{background:var(--moss);border-color:var(--moss);color:var(--pearl)}
+#app .choices .wxTip .link{color:var(--moss);text-decoration:underline}
+@media(max-width:369px){
+ #sheet .coverChooser{grid-template-columns:91px minmax(0,1fr);gap:8px 11px}
+ #sheet .coverChooser .coverToggle button{font-size:12.5px}
+ #sheet .coverChooser .disclose{font-size:12px}
+}
+@media(max-height:719px){
+ #sheet .coverChooser{grid-template-columns:87px minmax(0,1fr);gap:7px 11px;margin-top:0}
+ #sheet .quickTags~.field{margin-top:9px}
+ #sheet .quickTags~.field input,#sheet .quickTags select{height:41px;min-height:41px}
+ #sheet .quickTags~.primary{margin-top:13px}
+ #sheet .weekFoot{padding-block:8px max(10px,env(safe-area-inset-bottom))}
+ #sheet .weekRow{padding:4px 0;min-height:57px}
+ #sheet .weekArt{height:48px}
+ #sheet .weekFoot p{font-size:12px}
+}
+#sheet .weekArt .actual{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+#sheet .weekInfo{width:100%}
+#sheet .weekPick .weekDate{align-items:flex-start}
+#sheet .weekPick .weekInfo b{display:block;width:100%}
+#appDock .appBrand .brandMark{background:url(./icon.svg) center/contain no-repeat;border-radius:0;box-shadow:none}
+#appDock .appBrand .brandMark svg{visibility:hidden}
+body[data-offline=single] #appDock .appBrand .brandMark{background:var(--moss);border-radius:11px}
+body[data-offline=single] #appDock .appBrand .brandMark svg{visibility:visible;color:var(--pearl)}
